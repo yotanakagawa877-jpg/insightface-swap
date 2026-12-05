@@ -1,0 +1,17 @@
+{
+ "state": "cancelled",
+ "msg": "中止しました",
+ "started": "2026-12-05T14:33:14+00:00",
+ "progress": 5,
+ "updated": "2026-12-05T15:04:17+00:00",
+ "phase": "swap",
+ "phase_at": "2026-12-05T14:35:36+00:00",
+ "shards": 18,
+ "frames": 270,
+ "worker": null,
+ "est_sec": 191,
+ "spf_est": 5.17,
+ "setup_est": 55,
+ "merge_est": 43,
+ "finished": "2026-12-05T15:04:17+00:00"
+}

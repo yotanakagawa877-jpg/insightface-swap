@@ -1,0 +1,17 @@
+{
+ "state": "error",
+ "msg": "エラー: RuntimeError: 結果を保存（push）できませんでした",
+ "started": "2026-12-04T15:33:03+00:00",
+ "progress": 5,
+ "updated": "2026-12-04T15:35:04+00:00",
+ "phase": "swap",
+ "phase_at": "2026-12-04T15:33:14+00:00",
+ "shards": 18,
+ "frames": 180,
+ "worker": null,
+ "est_sec": 194,
+ "spf_est": 8.0,
+ "setup_est": 55,
+ "merge_est": 44,
+ "finished": "2026-12-04T15:35:04+00:00"
+}

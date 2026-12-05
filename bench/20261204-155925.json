@@ -1,0 +1,1 @@
+{"profile": "pmx4a0zh7", "target": "tmx93hfin", "trim": [0, 3], "base": {"mode": "largest", "quality": "normal", "enhance": 30, "texture": 70, "keep_mouth": true, "max_side": 1080, "expression_mode": "off", "model": "hyperswap", "hairline": false, "hair_color": false, "contour": 0, "enhancer": "gfpgan"}, "variants": [{"swapadj": false}, {"swapadj": true}]}

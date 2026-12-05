@@ -1,7 +1,16 @@
 {
  "state": "running",
- "msg": "準備中…",
+ "msg": "18台のサーバーで分担して入れ替え中（90コマ×3通り・目安 約3分）",
  "started": "2026-12-05T17:18:22+00:00",
- "progress": 2,
- "updated": "2026-12-05T17:18:22+00:00"
+ "progress": 5,
+ "updated": "2026-12-05T17:18:39+00:00",
+ "phase": "swap",
+ "phase_at": "2026-12-05T17:18:39+00:00",
+ "shards": 18,
+ "frames": 270,
+ "worker": null,
+ "est_sec": 192,
+ "spf_est": 5.12,
+ "setup_est": 56,
+ "merge_est": 44
 }

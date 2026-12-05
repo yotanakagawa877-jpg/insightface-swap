@@ -1358,6 +1358,16 @@ class Engine:
         om = float(getattr(self, "_occ_min", 1.0))  # 1 未満: 遮る物か曖昧な所（0.x〜1）は顔として扱う
         if om < 1.0:
             occ = np.clip(occ / om, 0, 1)
+        osk = int(getattr(self, "_occ_skin", 0))
+        if osk and lm68 is not None:
+            # 遮る物の判定（XSeg）は、明るいおでこ・テカリ・影を「遮る物」と間違えることがある → 元の顔のおでこが残る。
+            # 顔のパーツ判定（BiSeNet）が「肌」と言う所は、おでこ（眉より上）なら顔として扱う（2: 顔の肌すべて）
+            sk = (seg == 1).astype(np.float32)
+            if osk == 1:
+                L = cv2.transform(lm68[None].astype(np.float32), M)[0]
+                yy = np.arange(size, dtype=np.float32)[:, None] * np.ones((1, size), np.float32)
+                sk = sk * np.clip((float(L[17:27, 1].min()) - yy) / (size / 40) + 1, 0, 1)
+            occ = np.maximum(occ, cv2.GaussianBlur(sk, (0, 0), size / 150))
         self._last_occ = occ
         # 顔にかかった前髪・髪の毛は「顔の前の物」として元のまま残す（肌で塗りつぶさない）
         hp = getattr(self, "_last_hairp", None)
@@ -1697,6 +1707,7 @@ class Engine:
         fakeT = cv2.resize(fake, (T, T), interpolation=cv2.INTER_CUBIC)
         self._last_fake, self._last_MT = fakeT, MT  # 判定用（段階ごとの点を測る）
         self._hair_t, self._occ_min = float(opts.get("hair_thresh", 0.35)), float(opts.get("occ_min", 0.6))
+        self._occ_skin = int(opts.get("occ_skin", 0))
         m, parts, mouth = self.masks(ocrop, lm68, MT, keep_mouth)
         hmk = getattr(self, "_last_swap_mask", None)
         if opts.get("hyper_mask", False) and self.emap is None and hmk is not None:

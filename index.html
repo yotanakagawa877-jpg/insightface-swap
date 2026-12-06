@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Swap">
+<meta name="theme-color" content="#1b1c20">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Swap</title>
+<style>
+  /* 暗室（現像室）がテーマ: 落ち着いた炭色の面に、セーフライトの琥珀色を「次に押すもの」だけに使う */
+  :root {
+    --ink:#1b1c20; --surface:#24262b; --raised:#2e3036; --line:#3a3d44;
+    --text:#efece6; --sub:#a09d96; --faint:#76736d;
+    --amber:#f2a93b; --amber-ink:#2a1c05; --ok:#6fcf97; --ng:#f07167; --warn:#f2c14e;
+    --r-lg:20px; --r-md:12px; --r-sm:8px;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { background:var(--ink); }
+  body { margin:0; background:var(--ink); color:var(--text);
+         font:400 16px/1.45 -apple-system, "SF Pro Text", "Hiragino Sans", sans-serif;
+         padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 96px); }
+  .title { display:flex; align-items:baseline; justify-content:space-between; margin:10px 2px 18px; }
+  .title h1 { font-size:32px; font-weight:800; letter-spacing:-.02em; margin:0; }
+  .title .st { font-size:13px; color:var(--sub); }
+  .tab { display:none; } .tab.on { display:block; }
+  /* まとまり: 見出しは面の外、中身は面の中（iOS の設定アプリの並べ方） */
+  .sec { margin:0 0 26px; }
+  .sec > h2 { font-size:13px; font-weight:600; color:var(--sub); margin:0 4px 8px; display:flex; justify-content:space-between; align-items:baseline; }
+  .sec > h2 small { font-weight:400; }
+  .group { background:var(--surface); border-radius:var(--r-lg); padding:14px; }
+  .group + .hint { margin-top:6px; }
+  .hint { display:block; font-size:12.5px; color:var(--faint); margin:6px 4px 0; line-height:1.5; }
+  .rowline { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 2px; border-top:1px solid var(--line); }
+  .rowline:first-child { border-top:0; padding-top:2px; }
+  .rowline > span { font-size:15px; }
+  .rowline select { width:auto; max-width:62%; text-align:right; background:transparent; border:0; color:var(--sub); padding:4px 0; }
+  label { display:block; font-size:14px; margin:12px 2px 6px; color:var(--text); }
+  label.chk { display:flex; gap:10px; align-items:center; color:var(--sub); font-size:14px; }
+  input[type=text], input[type=password], select { width:100%; padding:12px; border-radius:var(--r-md); border:1px solid var(--line);
+         background:var(--raised); color:var(--text); font-size:16px; }
+  input[type=range] { width:100%; accent-color:var(--amber); }
+  .pick { display:flex; align-items:center; justify-content:center; min-height:50px; border:1px dashed var(--line);
+          border-radius:var(--r-md); color:var(--sub); font-size:14px; text-align:center; padding:8px; position:relative; margin-top:10px; }
+  .pick input { position:absolute; inset:0; opacity:0; width:100%; }
+  .thumbs { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .th { position:relative; width:72px; }
+  .th img, .th video { width:72px; height:72px; object-fit:cover; border-radius:var(--r-sm); background:#000; display:block; }
+  .th .x, .th .st { position:absolute; top:-6px; width:24px; height:24px; margin:0; padding:0; border-radius:12px;
+           background:#000d; border:1px solid #fff3; font-size:13px; line-height:22px; color:#fff; }
+  .th .x { right:-6px; } .th .st { left:-6px; color:var(--amber); }
+  .th .sz { font-size:11px; color:var(--sub); text-align:center; margin-top:2px; }
+  /* 選ぶ: 写真の棚 */
+  .gal { display:flex; gap:12px; overflow-x:auto; padding:5px 5px 4px; margin:-5px -5px 0; scrollbar-width:none; }
+  .gal:empty { display:none; }
+  .gal:empty + .pick { margin-top:0; }
+  .gal::-webkit-scrollbar { display:none; }
+  .gc { position:relative; flex:none; width:84px; padding:0; margin:0; background:none; border:none; color:inherit; text-align:left; }
+  .gc .im { width:84px; height:104px; border-radius:14px; background:var(--raised) center/cover no-repeat;
+            display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:600; color:var(--sub); outline:2px solid transparent; outline-offset:2px; }
+  .gc.on .im { outline-color:var(--amber); }
+  .gc .nm { font-size:12px; line-height:1.3; margin-top:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--sub); }
+  .gc.on .nm { color:var(--text); font-weight:600; }
+  .gc .bd { position:absolute; left:5px; top:5px; font-size:10px; background:#000b; border-radius:6px; padding:1px 5px; color:#fff; }
+  .gc .x { position:absolute; top:-5px; right:-5px; width:22px; height:22px; border-radius:11px; margin:0; padding:0;
+           background:#000d; border:1px solid #fff3; font-size:12px; line-height:20px; color:#fff; }
+  /* ボタン: 琥珀は「作る」だけ。ほかは静かに */
+  button { width:100%; padding:15px; border:0; border-radius:14px; background:var(--amber); color:var(--amber-ink);
+           font-size:17px; font-weight:700; margin-top:12px; font-family:inherit; }
+  button.sub { background:var(--raised); color:var(--text); font-size:15px; padding:12px; font-weight:600; }
+  button.ng { background:transparent; color:var(--ng); font-size:15px; padding:10px; font-weight:600; border:1px solid #f0716755; }
+  button.link { background:none; color:var(--amber); width:auto; padding:6px 0; margin:0; font-size:14px; font-weight:600; }
+  button:disabled { opacity:.45; }
+  button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline:2px solid var(--amber); outline-offset:2px; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  .seg { display:flex; background:var(--raised); border-radius:10px; padding:3px; }
+  .seg button { margin:0; background:transparent; font-size:14px; padding:8px; color:var(--sub); font-weight:600; border-radius:8px; }
+  .seg button.on { background:var(--ink); color:var(--text); }
+  .msg { font-size:14px; color:var(--sub); margin-top:8px; white-space:pre-wrap; }
+  .done { color:var(--ok); } .err { color:var(--ng); } .warn { color:var(--warn); }
+  details > summary { list-style:none; cursor:pointer; font-size:15px; font-weight:600; display:flex; justify-content:space-between; align-items:center; }
+  details > summary::-webkit-details-marker { display:none; }
+  details > summary::after { content:"＋"; color:var(--faint); font-weight:400; }
+  details[open] > summary::after { content:"−"; }
+  details.adv > summary { padding:2px; }
+  details.adv[open] > summary { margin-bottom:6px; }
+  small { color:var(--sub); }
+  /* 結果 */
+  .job { background:var(--surface); border-radius:var(--r-lg); padding:14px; margin-bottom:12px; }
+  .job .t { font-size:12.5px; color:var(--faint); }
+  .job .s { font-size:15px; margin-top:4px; }
+  .job .acts { display:flex; gap:8px; } .job .acts button { margin-top:10px; }
+  .bar { height:4px; background:var(--raised); border-radius:2px; overflow:hidden; margin-top:10px; }
+  .bar i { display:block; height:100%; background:var(--amber); width:0; transition:width .4s; }
+  .result img, .result video { width:100%; border-radius:var(--r-md); margin-top:10px; background:#000; }
+  .score { display:flex; gap:18px; margin-top:12px; }
+  .score b { display:block; font-size:24px; font-weight:800; letter-spacing:-.01em; }
+  .score span { font-size:12px; color:var(--sub); }
+  .result details { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
+  .result details > summary { font-size:14px; color:var(--sub); }
+  .fb { margin-top:12px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+  .chips button { width:auto; margin:0; padding:7px 12px; font-size:13px; background:var(--raised); color:var(--text); font-weight:600; border-radius:999px; }
+  .chips button.on { background:var(--amber); color:var(--amber-ink); }
+  .head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .head button { width:auto; margin:0; padding:8px 14px; font-size:14px; }
+  /* 作るボタンは画面の下に貼り付けて、いつでも押せるように */
+  .gobar { position:sticky; bottom:calc(env(safe-area-inset-bottom) + 70px); padding:8px 0 4px; background:linear-gradient(transparent, var(--ink) 30%); z-index:3; }
+  .gobar button { margin-top:0; box-shadow:0 6px 20px #0006; }
+  /* 下のタブ */
+  .tabs { position:fixed; left:0; right:0; bottom:0; z-index:5; display:flex; justify-content:space-around;
+          padding:8px 12px calc(env(safe-area-inset-bottom) + 6px); background:#1b1c20e6; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border-top:1px solid var(--line); }
+  .tabs button { background:none; color:var(--faint); margin:0; padding:6px 0; font-size:12px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:3px; position:relative; }
+  .tabs button svg { width:24px; height:24px; }
+  .tabs button.on { color:var(--amber); }
+  .tabs .badge { position:absolute; top:0; left:calc(50% + 6px); min-width:18px; height:18px; border-radius:9px; background:var(--amber); color:var(--amber-ink); font-size:11px; line-height:18px; padding:0 5px; }
+  .modal { position:fixed; inset:0; background:#000a; display:none; align-items:flex-end; justify-content:center; z-index:9; }
+  .modal.on { display:flex; }
+  .modal .box { background:var(--surface); border-radius:22px 22px 0 0; padding:20px 16px calc(env(safe-area-inset-bottom) + 16px); width:100%; max-width:520px; }
+  @media (prefers-reduced-motion: reduce) { .bar i { transition:none; } }
+</style>
+</head>
+<body>
+<div class="title"><h1 id="tabTitle">作る</h1><span class="st" id="setupSumTop"></span></div>
+
+<!-- ================= 作る ================= -->
+<section class="tab on" id="tab-make">
+  <div class="sec">
+    <h2>だれの顔</h2>
+    <div class="group">
+      <div class="gal" id="whoGal"></div>
+      <div class="pick">写真を追加（今回だけ使う・1〜10枚）<input type="file" id="src" accept="image/*" multiple></div>
+      <div class="thumbs" id="srcThumbs"></div>
+      <details class="adv" id="whoBox" style="display:none;margin-top:12px">
+        <summary>この人の写真と学習</summary>
+        <div id="whoTools">
+          <div class="msg" id="whoInfo"></div>
+          <div class="pick" id="paddPick">写真をまとめて追加<input type="file" id="padd" accept="image/*" multiple></div>
+          <div class="msg" id="paddInfo"></div>
+          <div class="pick" id="pvidPick">動画を追加（1〜3分・いろいろな向き）<input type="file" id="pvid" accept="video/*"></div>
+          <button class="sub" id="personaGo">入れ替えモデルをこの人向けに調整（約1時間）</button>
+          <button class="sub" id="trainGo">仕上げAIを作る（1〜4時間）</button>
+          <div class="msg" id="trainInfo"></div>
+          <button class="ng" id="whoDel">この人を削除</button>
+        </div>
+      </details>
+    </div>
+    <span class="hint" id="whoHint">登録した人は写真なしで作れて、使うほど似やすくなります。</span>
+  </div>
+
+  <div class="sec">
+    <h2>入れ替え先</h2>
+    <div class="group">
+      <div class="gal" id="tgtGal"></div>
+      <div class="pick" id="tgtPick">写真・動画を選ぶ<input type="file" id="tgt" accept="image/*,video/*"></div>
+      <div class="thumbs" id="tgtThumbs"></div>
+      <label class="chk" id="saveTgtRow" style="display:none"><input type="checkbox" id="saveTgt" checked style="width:auto"> 保存して次も使う</label>
+      <div class="msg" id="tgtInfo"></div>
+      <button class="sub" id="tgtLoad" style="display:none">使う範囲を選ぶ</button>
+      <div id="trimBox" style="display:none">
+        <video id="trimVideo" playsinline controls preload="metadata" style="width:100%;border-radius:12px;background:#000;max-height:260px;margin-top:10px"></video>
+        <div class="row">
+          <button class="sub" id="setStart">ここから</button>
+          <button class="sub" id="setEnd">ここまで</button>
+        </div>
+        <label>開始 <span id="tStartV"></span></label>
+        <input type="range" id="tStart" min="0" max="1" step="0.1" value="0">
+        <label>終了 <span id="tEndV"></span></label>
+        <input type="range" id="tEnd" min="0" max="1" step="0.1" value="1">
+        <div class="msg" id="trimInfo"></div>
+        <button class="link" id="trimReset">全体に戻す</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>仕上がり</h2>
+    <div class="group">
+      <div class="rowline"><span>入れ替える顔</span></div>
+      <div class="seg" id="mode">
+        <button data-v="largest" class="on">いちばん大きい顔</button>
+        <button data-v="all">全員</button>
+      </div>
+      <div class="rowline" style="margin-top:10px"><span>動画の画質</span>
+        <select id="maxSide">
+          <option value="720">720p・速い</option>
+          <option value="1080" selected>1080p</option>
+          <option value="1920">元のまま</option>
+        </select>
+      </div>
+      <details class="adv" style="border-top:1px solid var(--line);padding-top:12px">
+        <summary>詳細設定</summary>
+        <label>元の肌の質感 <span id="texV">100</span></label>
+        <input type="range" id="tex" min="0" max="100" step="10" value="100">
+        <span class="hint">上げるほど元の映像の肌・光に近く、自然に。</span>
+        <label>肌をきれいにするAI <span id="enhV">0</span></label>
+        <input type="range" id="enh" min="0" max="100" step="10" value="0">
+        <span class="hint">くっきりさせる処理は自動でかかります。これは肌をなめらかに整えるAIで、上げると本人らしさが下がり、時間も長くなります。</span>
+        <label>解像度</label>
+        <div class="seg" id="quality">
+          <button data-v="normal" class="on">標準</button>
+          <button data-v="high">高精細・約2倍の時間</button>
+        </div>
+        <div class="rowline" style="margin-top:8px"><span>表情を元動画に合わせる</span>
+          <select id="expr">
+            <option value="off" selected>しない</option>
+            <option value="light">合わせる</option>
+            <option value="full">しっかり（2〜3倍の時間）</option>
+          </select>
+        </div>
+        <div class="rowline"><span>生え際・おでこ</span>
+          <select id="hairline">
+            <option value="1">本人に合わせる（揺れやすい）</option>
+            <option value="0" selected>そのまま</option>
+          </select>
+        </div>
+        <div class="rowline"><span>髪色</span>
+          <select id="hairColor">
+            <option value="0" selected>そのまま</option>
+            <option value="1">本人に合わせる</option>
+          </select>
+        </div>
+        <div class="rowline"><span>顔の形（輪郭・鼻・口の位置）</span>
+          <select id="shapeFit">
+            <option value="0" selected>そのまま</option>
+            <option value="0.5">本人に少し寄せる（試験中）</option>
+            <option value="1">本人に寄せる（試験中）</option>
+          </select>
+        </div>
+        <div class="rowline"><span>あご・頬のライン</span>
+          <select id="contour">
+            <option value="0" selected>そのまま</option>
+            <option value="30">少し寄せる</option>
+            <option value="60">寄せる</option>
+          </select>
+        </div>
+        <div class="rowline"><span>似にくい入れ替え先</span>
+          <select id="adapt">
+            <option value="1" selected>本人らしさ優先</option>
+            <option value="0">自然さ優先</option>
+          </select>
+        </div>
+        <span class="hint">顔の形の相性が低い入れ替え先だけ、元の映像を戻す処理を弱めて似せます。少しブレやすくなります。</span>
+        <div class="rowline"><span>貼り付ける範囲</span>
+          <select id="maskMode">
+            <option value="wide2" selected>輪郭まで（似やすい）</option>
+            <option value="parts">目鼻口のまわりだけ</option>
+          </select>
+        </div>
+        <div class="rowline"><span>入れ替えモデル</span>
+          <select id="model">
+            <option value="hyperswap" selected>高精細 1a</option>
+            <option value="inswapper">従来</option>
+            <option value="hyperswap_1b">高精細 1b</option>
+            <option value="hyperswap_1c">高精細 1c</option>
+          </select>
+        </div>
+      </details>
+    </div>
+    <div class="msg" id="ovInfo" style="display:none"></div>
+  </div>
+
+  <div class="sec">
+    <h2>試す（3秒だけ）</h2>
+    <div class="group">
+      <details class="adv">
+        <summary>4通りで比べる</summary>
+        <span class="hint">今の設定・従来モデル・高精細1b・表情合わせを、3秒分だけ同時に作ります（約6分）。良かったものを本番に使えます。</span>
+        <button class="sub" id="benchGo">4通りで作る</button>
+      </details>
+      <details class="adv" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px">
+        <summary>2通りで比べる</summary>
+        <span class="hint">1か所だけ変えて作り、どちらが似ているかを記録します。この人に合う設定を学ぶ材料になります。</span>
+        <div class="rowline" style="border-top:0"><span>比べる所</span>
+          <select id="abKind">
+            <option value="eye">目元の仕上げ</option>
+            <option value="enh">くっきり補正の種類</option>
+            <option value="model">入れ替えモデル</option>
+            <option value="tex">肌の質感 70 / 40</option>
+            <option value="expr">表情合わせ</option>
+            <option value="refine">仕上げAI</option>
+            <option value="swapadj">この人向けの調整</option>
+          </select>
+        </div>
+        <button class="sub" id="abGo">2通りで作る</button>
+      </details>
+    </div>
+  </div>
+
+  <div class="gobar">
+    <button id="go">入れ替える</button>
+    <div class="msg" id="goMsg"></div>
+  </div>
+</section>
+
+<!-- ================= 結果 ================= -->
+<section class="tab" id="tab-jobs">
+  <div class="sec">
+    <div class="head" style="margin:0 4px 10px"><small id="syncInfo"></small><button class="sub" id="refresh">更新</button></div>
+    <div id="jobs"><div class="msg" id="noJobs" style="text-align:center;padding:40px 0">まだありません。「作る」から始めましょう。</div></div>
+  </div>
+</section>
+
+<!-- ================= 設定 ================= -->
+<section class="tab" id="tab-set">
+  <div class="sec">
+    <h2>接続 <small id="setupSum"></small></h2>
+    <div class="group">
+      <details id="setup" class="adv">
+        <summary>GitHub とパスワード</summary>
+        <label>GitHub のトークン</label>
+        <input type="password" id="token" placeholder="github_pat_..." autocomplete="off">
+        <label>暗号化パスワード</label>
+        <input type="password" id="pw" autocomplete="off">
+        <button class="sub" id="save">保存して確かめる</button>
+        <span class="hint">この iPhone の中に保存されます。Safari とホーム画面のアプリは保存場所が別です。</span>
+        <div class="msg" id="setupMsg"></div>
+      </details>
+    </div>
+  </div>
+  <div class="sec">
+    <h2>利用状況</h2>
+    <div class="group">
+      <details id="usage" class="adv" open>
+        <summary id="usageSum">使った量と残り</summary>
+        <div id="usageBody" class="msg">読み込み中…</div>
+      </details>
+    </div>
+  </div>
+  <div class="sec">
+    <h2>データの扱い</h2>
+    <div class="group"><div class="msg" style="margin:0">写真と動画はこの iPhone の中で暗号化してから送ります。結果は7日後に自動で消えます。本人が了承した顔だけを使ってください。</div></div>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="make" class="on" aria-label="作る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>作る</button>
+  <button data-tab="jobs" aria-label="結果"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>結果<span class="badge" id="jobBadge" style="display:none"></span></button>
+  <button data-tab="set" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>設定</button>
+</nav>
+
+<div class="modal" id="modal"><div class="box">
+  <div id="mText" style="font-size:16px;line-height:1.55;white-space:pre-wrap"></div>
+  <div class="row"><button class="sub" id="mNo">やめる</button><button id="mYes">OK</button></div>
+</div></div>
+
+<script>
+{
+const ITER = 250000, MAGIC = new TextEncoder().encode("FSW1"), CHUNK = 20 * 1024 * 1024, MAX = 200 * 1024 * 1024;
+const onPages = location.hostname.endsWith("github.io");
+const OWNER = onPages ? location.hostname.split(".")[0] : "yotanakagawa877-jpg";
+const REPO = onPages ? (location.pathname.split("/")[1] || "insightface-swap") : "insightface-swap";
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+const $ = id => document.getElementById(id);
+const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const cfg = () => ls("isw_cfg", {});
+// 結果の一覧は GitHub の jobs フォルダが正（どの端末・ブラウザから見ても同じ）。ここにあるのは表示を速くするための控え
+let jobs = ls("isw_jobs2", []);
+const kinds = ls("isw_kinds", {});
+const mb = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + "MB";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const state = { mode: "largest", quality: "normal", src: [], tgt: null, trim: null, hairRef: null, who: null };
+const profiles = {};  // id → { name, count, angles, tips, thumb, sha, paths }
+const targets = {};   // id → { name, type, size, duration, thumb, sha, paths }
+const usage = {};
+
+// ---------- 確認ダイアログ
+function ask(text, yes = "OK") {
+  return new Promise(ok => {
+    $("mText").textContent = text; $("mYes").textContent = yes; $("modal").classList.add("on");
+    $("mYes").onclick = () => { $("modal").classList.remove("on"); ok(true); };
+    $("mNo").onclick = () => { $("modal").classList.remove("on"); ok(false); };
+  });
+}
+
+// ---------- 設定（iPhone の中に保存。localStorage が消えても IndexedDB の控えから戻す）
+const backup = {
+  db: () => new Promise((ok, ng) => { const r = indexedDB.open("isw", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = ng; }),
+  async get() { try { const db = await this.db(); return await new Promise(ok => { const q = db.transaction("kv").objectStore("kv").get("cfg"); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch { return null; } },
+  async set(v) { try { const db = await this.db(); db.transaction("kv", "readwrite").objectStore("kv").put(v, "cfg"); } catch {} }
+};
+function saveCfg() {
+  const v = { token: $("token").value.trim(), pw: $("pw").value };
+  lsSet("isw_cfg", v); backup.set(v);
+}
+let saveTimer;
+$("token").oninput = $("pw").oninput = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveCfg, 300); };
+function setSum(t, cls = "") {
+  $("setupSum").innerHTML = `<span class="${cls}">${esc(t)}</span>`;
+  $("setupSumTop").innerHTML = cls === "done" ? "" : `<span class="${cls}">${esc(t)}</span>`;
+}
+async function testConn(full) {
+  const c = cfg();
+  if (!c.token || !c.pw) { setSum("未設定", "err"); $("setup").open = true; return false; }
+  if (full) $("setupMsg").textContent = "確認中…";
+  try {
+    const r = await gh("");
+    if (!r.ok) throw new Error(r.status === 401 ? "トークンが違うか期限切れです" : r.status === 404 ? "このリポジトリへの権限がありません（トークンに insightface-swap を追加）" : "HTTP " + r.status);
+    if (full) {  // 本当に書き込めるかを試す（何も変わらない小さなデータを1つ送るだけ）
+      const w = await gh("/git/blobs", { method: "POST", json: { content: "test", encoding: "utf-8" } });
+      if (!w.ok) throw new Error("トークンに書き込み権限がありません。トークンの設定で Contents を「Read and write」にしてください");
+      $("setupMsg").innerHTML = '<span class="done">接続できました。次からは自動で接続します</span>';
+      setTimeout(() => $("setup").open = false, 900);
+    }
+    setSum("接続済み", "done");
+    return true;
+  } catch (e) {
+    if (e.message === "Load failed" || e.message === "Failed to fetch") { setSum("オフライン", "warn"); return false; }
+    setSum("接続できません", "err"); $("setup").open = true;
+    $("setupMsg").innerHTML = '<span class="err">' + esc(e.message) + "</span>";
+    return false;
+  }
+}
+$("save").onclick = async () => { saveCfg(); if (await testConn(true)) poll(); };
+async function initCfg() {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
+  if (!cfg().token) { const b = await backup.get(); if (b && b.token) lsSet("isw_cfg", b); }
+  else if (!(await backup.get())) backup.set(cfg());
+  $("token").value = cfg().token || ""; $("pw").value = cfg().pw || "";
+  if (await testConn(false)) poll();
+}
+async function gh(path, init = {}) {
+  init.headers = Object.assign({ Authorization: "Bearer " + cfg().token, "X-GitHub-Api-Version": "2022-11-28" }, init.headers || {});
+  init.cache = "no-store";
+  if (init.json) { init.body = JSON.stringify(init.json); init.headers["Content-Type"] = "application/json"; delete init.json; }
+  const r = await fetch(API + path, init);
+  const rem = r.headers.get("x-ratelimit-remaining");
+  if (rem !== null && r.headers.get("x-ratelimit-resource") !== "search")
+    usage.rate = { rem: +rem, limit: +r.headers.get("x-ratelimit-limit"), reset: +r.headers.get("x-ratelimit-reset") };
+  const exp = r.headers.get("github-authentication-token-expiration");
+  if (exp) usage.exp = exp;
+  return r;
+}
+async function ghJson(path, init) {
+  const r = await gh(path, init);
+  if (!r.ok) {
+    let detail = ""; try { detail = (await r.json()).message || ""; } catch {}
+    const hint = r.status === 403 && /permission|accessible/i.test(detail) ? "トークンの権限が足りません（Contents を Read and write に）"
+      : r.status === 403 ? "GitHub に一時的に止められました。1分待ってもう一度" : r.status === 401 ? "トークンが違うか期限切れです" : "";
+    const e = new Error(`GitHub エラー（HTTP ${r.status}）${hint ? "：" + hint : ""}${detail ? "\n" + detail : ""}`); e.status = r.status; throw e;
+  }
+  return r.json();
+}
+
+// ---------- 選んだファイル（あとから個別に消せる）
+function thumb(file, onRemove, star) {
+  const d = document.createElement("div"); d.className = "th";
+  const isV = file.type.startsWith("video") || /\.(mov|mp4|m4v)$/i.test(file.name);
+  const m = document.createElement(isV ? "video" : "img");
+  const url = URL.createObjectURL(file);
+  if (isV) { m.muted = true; m.playsInline = true; m.preload = "metadata"; m.src = url + "#t=0.1"; } else m.src = url;
+  const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "外す");
+  x.onclick = () => { URL.revokeObjectURL(url); onRemove(); };
+  const s = document.createElement("div"); s.className = "sz"; s.textContent = (isV ? "動画 " : "") + mb(file.size);
+  d.append(m, x, s);
+  if (star) {  // 髪の見本（写真ごとに髪色が違う時）
+    const b = document.createElement("button"); b.className = "st"; b.textContent = star.on ? "★" : "☆";
+    b.setAttribute("aria-label", "髪の見本にする"); b.onclick = star.toggle; d.append(b);
+  }
+  return d;
+}
+function drawFiles() {
+  $("srcThumbs").replaceChildren(...state.src.map((f, i) => thumb(f, () => {
+    state.src.splice(i, 1);
+    if (state.hairRef === i) state.hairRef = null; else if (state.hairRef > i) state.hairRef--;
+    drawFiles();
+  }, state.src.length > 1 ? { on: state.hairRef === i, toggle: () => { state.hairRef = state.hairRef === i ? null : i; drawFiles(); } } : null)));
+  $("tgtThumbs").replaceChildren(...(state.tgt ? [thumb(state.tgt, () => { state.tgt = null; drawFiles(); setupTrim(); })] : []));
+  $("tgtPick").firstChild.textContent = state.tgt ? "＋ 選び直す" : "＋ 新しく写真・動画を選ぶ";
+  $("saveTgtRow").style.display = state.tgt ? "" : "none";
+  const r = state.tgtRef;
+  const me = state.who && profiles[state.who.id] ? profiles[state.who.id].shape : null, c = r ? compat(me, (targets[r.id] || {}).shape) : null;
+  $("tgtInfo").textContent = r ? `保存した入れ替え先「${r.name}」を使います${r.video ? `（${dur2s(r.duration)}）` : ""}` +
+    (c ? `。相性 ${c.score}点（${compatWord(c)}）${c.diffs.length ? "：入れ替え先の方が " + diffText(c.diffs) : "：顔の形がよく似ています"}` : "") : "";
+  $("tgtLoad").style.display = r && r.video && !state.tgtPreview ? "" : "none";
+  if (typeof drawTargets === "function") drawTargets();
+}
+// ---------- トリミング（使う範囲だけを入れ替える。切り出しはサーバー側なので画質は落ちない）
+const isVid = f => f && (f.type.startsWith("video") || /\.(mov|mp4|m4v)$/i.test(f.name));
+const t2s = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+let trimUrl = null;
+function setupTrim() {
+  const f = state.tgt || state.tgtPreview, box = $("trimBox"), v = $("trimVideo");
+  state.trim = null;
+  if (trimUrl) { URL.revokeObjectURL(trimUrl); trimUrl = null; }
+  if (!isVid(f)) { box.style.display = "none"; v.removeAttribute("src"); return; }
+  box.style.display = "";
+  trimUrl = URL.createObjectURL(f); v.src = trimUrl;
+  v.onloadedmetadata = () => {
+    const d = Math.floor(v.duration * 10) / 10 || 0;
+    for (const id of ["tStart", "tEnd"]) $(id).max = d;
+    $("tStart").value = 0; $("tEnd").value = d; showTrim();
+  };
+}
+function showTrim(changed) {
+  const v = $("trimVideo"), d = +$("tEnd").max;
+  let a = +$("tStart").value, b = +$("tEnd").value;
+  if (b - a < 0.5) { if (changed === "tStart") a = Math.max(0, b - 0.5); else b = Math.min(d, a + 0.5); $("tStart").value = a; $("tEnd").value = b; }
+  $("tStartV").textContent = t2s(a); $("tEndV").textContent = t2s(b);
+  const full = a <= 0.05 && b >= d - 0.05;
+  state.trim = full ? null : [a, b];
+  const len = b - a;
+  $("trimInfo").innerHTML = (full ? "動画全体を使います" : `${t2s(a)} 〜 ${t2s(b)} の <b>${len.toFixed(1)}秒</b> を使います`)
+    + (len > 180 ? '<br><span class="err">3分までにしてください</span>' : "");
+  if (changed && Math.abs(v.currentTime - (changed === "tEnd" ? b : a)) > 0.2) v.currentTime = changed === "tEnd" ? b : a;
+}
+for (const id of ["tStart", "tEnd"]) $(id).oninput = () => showTrim(id);
+$("setStart").onclick = () => { $("tStart").value = Math.floor($("trimVideo").currentTime * 10) / 10; showTrim("tStart"); };
+$("setEnd").onclick = () => { $("tEnd").value = Math.ceil($("trimVideo").currentTime * 10) / 10; showTrim("tEnd"); };
+$("trimReset").onclick = () => { $("tStart").value = 0; $("tEnd").value = $("tEnd").max; showTrim(); };
+// 選んだ範囲の外に出たら、開始に戻して範囲内だけを再生
+$("trimVideo").ontimeupdate = () => { const v = $("trimVideo"); if (state.trim && !v.paused && v.currentTime > state.trim[1]) { v.pause(); v.currentTime = state.trim[0]; } };
+
+// ---------- 顔プロフィール（人ごとの写真・分析。中身は暗号化して GitHub に保存）
+function galCard({ img, icon, name, badge, on, onClick, onDel }) {
+  const c = document.createElement("div"); c.className = "gc" + (on ? " on" : ""); c.setAttribute("role", "button"); c.tabIndex = 0;
+  c.innerHTML = `<div class="im" style="${img ? `background-image:url('${img}')` : ""}">${img ? "" : esc(icon || "")}</div>` +
+    (badge ? `<span class="bd">${esc(badge)}</span>` : "") + `<div class="nm">${esc(name)}</div>`;
+  c.onclick = onClick;
+  if (onDel) { const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.onclick = e => { e.stopPropagation(); onDel(); }; c.appendChild(x); }
+  return c;
+}
+// 本人専用の入れ替え調整（入れ替えモデルそのものを本人向けに調整）の状態
+function personaText(a) {
+  if (!a) return "この人向けの調整: なし";
+  const head = { running: `この人向けの調整: 学習中 ${a.progress || 0}%`, done: "この人向けの調整: あり",
+    rejected: "この人向けの調整: " + esc(a.msg || "なし"), error: `この人向けの調整: 失敗（${esc(a.msg || "")}）` }[a.state] || "";
+  const d = a.sf_gain != null ? `<br><small>学習に使っていない動画で 似ている度 ${a.sf_before}→${a.sf_after}（${a.sf_gain >= 0 ? "+" : ""}${a.sf_gain}）・${a.minutes}分</small>` : "";
+  return head + d;
+}
+function drawWho() {
+  const cur = state.who ? state.who.id : "";
+  const cards = [galCard({ icon: "写真", name: "今回だけ", on: !cur, onClick: () => { state.who = null; drawWho(); drawTargets(); drawFiles(); } })];
+  for (const [id, p] of Object.entries(profiles).sort((a, b) => a[1].name.localeCompare(b[1].name)))
+    cards.push(galCard({ img: p.thumb, icon: (p.name || "?")[0], name: p.name, badge: `${p.count || 0}枚`, on: cur === id,
+      onClick: () => { state.who = { id, name: p.name }; drawWho(); drawTargets(); drawFiles(); } }));
+  if (state.who && state.who.isNew)
+    cards.push(galCard({ icon: (state.who.name || "?")[0], name: state.who.name, badge: "新規", on: true, onClick: () => {} }));
+  cards.push(galCard({ icon: "＋", name: "登録", onClick: () => {
+    const name = (prompt("呼び名（暗号化して保存します）") || "").trim();
+    if (name) { state.who = { id: "p" + Date.now().toString(36), name, isNew: true }; drawWho(); }
+  } }));
+  $("whoGal").replaceChildren(...cards);
+  const p = state.who && profiles[state.who.id];
+  $("whoDel").style.display = p ? "" : "none";
+  $("whoBox").style.display = p || (state.who && state.who.isNew) ? "" : "none";
+  $("whoBox").querySelector("summary").textContent = state.who ? `${state.who.name} の写真と学習` : "";
+  $("whoHint").style.display = state.who ? "none" : "";
+  $("trainGo").style.display = $("pvidPick").style.display = p ? "" : "none";
+  const ad = p && p.add;
+  $("paddInfo").innerHTML = !ad ? "" : ad.state === "running" ? `写真の追加: ${esc(ad.msg || "分析中…")}`
+    : ad.state === "done" ? `写真の追加: ${esc(ad.msg || "")}` + (ad.skipped && Object.keys(ad.skipped).length ?
+        `（追加しなかった写真: ${Object.entries(ad.skipped).map(([k, v]) => `${esc(k)} ${v}枚`).join("・")}）` : "")
+    : ad.state === "error" ? `写真の追加: 失敗（${esc(ad.msg || "")}）` : "";
+  if (p) {
+    const r = p.refine || {};
+    const refineLine = {
+      running: `仕上げAI: 学習中 ${r.progress || 0}%`,
+      done: "仕上げAI: あり（効かない場面では自動で弱めます）",
+      rejected: `仕上げAI: ${esc(r.msg || "なし")}`, error: `仕上げAI: 失敗（${esc(r.msg || "")}）`
+    }[r.state] || "仕上げAI: なし";
+    $("trainInfo").innerHTML = personaText(p.persona) + "<br>" + refineLine + `<br><small>本人の動画 ${p.videos || 0}本</small>`;
+  }
+  $("whoInfo").textContent = !state.who ? ""
+    : state.who.isNew ? `今回の写真を「${state.who.name}」として保存します。写りの悪い写真は保存しません。`
+    : `写真 ${p.count || 0}枚` + (p.angles ? "（" + Object.entries(p.angles).map(([k, v]) => `${k}${v}`).join("・") + "）" : "") + "。" +
+      (p.tips && p.tips.length ? `${p.tips.join("・")}の写真があると、その向きでもっと似ます。` : "") +
+      (p.shape ? (() => {
+        const b = (p.shape.bright || []).filter(x => x != null);
+        const spread = b.length >= 3 ? Math.max(...b) - Math.min(...b) : null;
+        return spread != null && spread < 40 ? "明るさの違う写真（屋外・暗い所）を足すと、いろいろな動画で似やすくなります。" : "";
+      })() : "");
+}
+drawWho();
+async function shrinkPhoto(f) {  // 送る前に小さくする（長い辺 1600px。顔の分析には十分）
+  try {
+    const bm = await createImageBitmap(f), s = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+    const cv = document.createElement("canvas"); cv.width = Math.round(bm.width * s); cv.height = Math.round(bm.height * s);
+    cv.getContext("2d").drawImage(bm, 0, 0, cv.width, cv.height);
+    const b = await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.92));
+    return b ? new File([b], (f.name || "photo").replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" }) : f;
+  } catch { return f; }
+}
+$("padd").onchange = async e => {
+  const fs = [...e.target.files]; e.target.value = "";
+  if (!fs.length || !state.who) return;
+  const say = t => $("paddInfo").textContent = t;
+  try {
+    const small = [];
+    for (let i = 0; i < fs.length; i++) { say(`小さくしています… ${i + 1}/${fs.length}`); small.push(await shrinkPhoto(fs[i])); }
+    say("暗号化中…");
+    const plain = await pack({ kind: "profile_add", name: state.who.name }, small.map(file => ({ role: "photo", file })));
+    const enc = await encrypt(plain, cfg().pw), stamp = Date.now().toString(36), n = Math.ceil(enc.size / CHUNK), changes = [];
+    for (let i = 0; i < n; i++) {
+      say(`送信中… ${i + 1}/${n}`);
+      changes.push({ path: `profiles/${state.who.id}/add-${stamp}.${String(i).padStart(3, "0")}`, sha: await uploadBlob(enc.slice(i * CHUNK, (i + 1) * CHUNK)) });
+    }
+    await commit(`profile add ${state.who.id} ${stamp}`, changes);
+    say(`${fs.length}枚を送りました。数分で追加されます（顔が写っていない・別人っぽい・同じ写真は除きます）`);
+  } catch (err) { say("送れませんでした: " + err.message); }
+};
+$("pvid").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; const p = state.who && profiles[state.who.id];
+  if (!f || !p) return;
+  if (f.size > 150 * 1024 * 1024) { $("trainInfo").textContent = "150MBまでにしてください（短く切ってから）"; return; }
+  const say = t => $("trainInfo").textContent = t;
+  try {
+    say("暗号化中…");
+    const plain = await pack({ kind: "profile_video" }, [{ role: "video", file: f }]);
+    const enc = await encrypt(plain, cfg().pw), stamp = Date.now().toString(36), n = Math.ceil(enc.size / CHUNK), changes = [];
+    for (let i = 0; i < n; i++) {
+      say(`送信中… ${i + 1}/${n}`);
+      changes.push({ path: `profiles/${state.who.id}/vid-${stamp}.${String(i).padStart(3, "0")}`, sha: await uploadBlob(enc.slice(i * CHUNK, (i + 1) * CHUNK)) });
+    }
+    await commit(`profile video ${state.who.id}`, changes);
+    p.videos = (p.videos || 0) + 1; drawWho(); say("動画を保存しました。学習に使います");
+  } catch (err) { say("保存できませんでした: " + err.message); }
+};
+$("trainGo").onclick = async () => {
+  const p = state.who && profiles[state.who.id]; if (!p) return;
+  if (!await ask(`「${p.name}」専用の仕上げAIを作りますか？\nサーバー1台で1〜4時間かかります（その間も入れ替えは使えます）。`, "作る")) return;
+  try {
+    const d = new Date(), q = n => String(n).padStart(2, "0");
+    const id = `${d.getUTCFullYear()}${q(d.getUTCMonth() + 1)}${q(d.getUTCDate())}-${q(d.getUTCHours())}${q(d.getUTCMinutes())}${q(d.getUTCSeconds())}`;
+    const sha = await uploadBlob(new Blob([JSON.stringify({ profile: state.who.id })]));
+    await commit(`train ${id}`, [{ path: `train/${id}.json`, sha }]);
+    p.refine = { state: "running", progress: 1, msg: "サーバーの起動待ち" }; drawWho();
+  } catch (err) { $("trainInfo").textContent = "始められませんでした: " + err.message; }
+};
+$("personaGo").onclick = async () => {
+  const p = state.who && profiles[state.who.id]; if (!p) return;
+  if (!await ask(`「${p.name}」向けに入れ替えモデルを調整しますか？\nサーバー1台で約1時間かかります（その間も入れ替えは使えます）。学習に使わない入れ替え先で、似ている度が1点以上上がった時だけ使います。`, "調整する")) return;
+  try {
+    const d = new Date(), q = n => String(n).padStart(2, "0");
+    const id = `${d.getUTCFullYear()}${q(d.getUTCMonth() + 1)}${q(d.getUTCDate())}-${q(d.getUTCHours())}${q(d.getUTCMinutes())}${q(d.getUTCSeconds())}`;
+    const sha = await uploadBlob(new Blob([JSON.stringify({ profile: state.who.id, kind: "swap", budget: 3300 })]));
+    await commit(`train ${id}`, [{ path: `train/${id}.json`, sha }]);
+    p.persona = { state: "running", progress: 1, msg: "サーバーの起動待ち" }; drawWho();
+  } catch (err) { $("trainInfo").textContent = "始められませんでした: " + err.message; }
+};
+$("whoDel").onclick = async () => {
+  const p = state.who && profiles[state.who.id]; if (!p) return;
+  if (!await ask(`「${p.name}」のプロフィール（保存した写真・分析・記録）をすべて削除しますか？\n元に戻せません。`, "削除する")) return;
+  try {
+    await commit(`delete profile ${state.who.id}`, p.paths.map(path => ({ path })));
+    delete profiles[state.who.id]; state.who = null; drawWho();
+  } catch (e) { $("whoInfo").textContent = "削除できませんでした: " + e.message; }
+};
+async function blobBuf(sha) {
+  const r = await gh(`/git/blobs/${sha}`, { headers: { Accept: "application/vnd.github.raw" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.arrayBuffer();
+}
+// ---------- 保存した入れ替え先（動画・写真）。カードの見本画像も暗号化して保存
+const dur2s = d => d ? `${Math.floor(d / 60)}:${String(Math.round(d % 60)).padStart(2, "0")}` : "";
+// 相性（顔の形の近さ）: サーバーで測った形の比率を比べる（engine/swap.py の shape_compat と同じ計算）
+var SHAPE_NAMES = { face_w: "頬の横幅", jaw_w: "あごの横幅", face_h: "顔の縦の長さ", nose_len: "鼻の長さ", nose_w: "小鼻の幅",
+  mouth_w: "口の横幅", chin: "あごの長さ", eye_w: "目の横幅", brow: "眉と目の間" };
+function compat(me, other) {
+  if (!me || !other || !me.shape || !other.shape) return null;
+  const d = Object.keys(me.shape).filter(k => other.shape[k] != null).map(k => [k, (other.shape[k] - me.shape[k]) / me.shape[k]]);
+  if (!d.length) return null;
+  const score = Math.round(100 * Math.exp(-0.5 * d.reduce((a, [, v]) => a + (v / 0.07) ** 2, 0) / d.length));
+  const diffs = d.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).filter(([, v]) => Math.abs(v) >= 0.04)
+    .map(([k, v]) => ({ name: SHAPE_NAMES[k] || k, pct: Math.round(v * 100) }));
+  return { score, diffs };
+}
+function compatWord(c) { return c.score >= 70 ? "とても良い" : c.score >= 45 ? "良い" : c.score >= 25 ? "ふつう" : "低め"; }
+function diffText(diffs) { return diffs.map(x => `${x.name}が${Math.abs(x.pct)}%${x.pct > 0 ? "大きい" : "小さい"}`).join("・"); }
+function drawTargets() {
+  const cards = [];
+  const me = state.who && profiles[state.who.id] ? profiles[state.who.id].shape : null;
+  const list = Object.entries(targets).map(([id, t]) => [id, t, compat(me, t.shape)]);
+  // 本人を選んでいる時は、相性の良い順に
+  list.sort((a, b) => me && (a[2] || b[2]) ? ((b[2] || { score: -1 }).score - (a[2] || { score: -1 }).score) : (b[1].added || "").localeCompare(a[1].added || ""));
+  for (const [id, t, c] of list)
+    cards.push(galCard({ img: t.thumb, icon: t.video ? "🎬" : "🖼", name: t.name,
+      badge: (c ? `相性${c.score} ` : "") + (t.video ? "🎬 " + dur2s(t.duration) : "🖼"),
+      on: state.tgtRef && state.tgtRef.id === id,
+      onClick: () => { state.tgtRef = { id, ...t }; state.tgt = null; state.tgtPreview = null; drawFiles(); setupTrim(); },
+      onDel: async () => {
+        if (!await ask(`保存した入れ替え先「${t.name}」を削除しますか？`, "削除する")) return;
+        try { await commit(`delete target ${id}`, t.paths.map(path => ({ path })));
+              delete targets[id]; if (state.tgtRef && state.tgtRef.id === id) { state.tgtRef = null; setupTrim(); } drawTargets(); drawFiles(); }
+        catch (e) { $("tgtInfo").textContent = "削除できませんでした: " + e.message; }
+      } }));
+  $("tgtGal").replaceChildren(...cards);
+  $("tgtGal").style.display = cards.length ? "" : "none";
+}
+async function loadTargets(tree) {
+  const seen = {};
+  for (const it of tree) {
+    const m = it.path.match(/^targets\/([A-Za-z0-9_-]+)\/(.+)$/);
+    if (!m || it.type !== "blob") continue;
+    (seen[m[1]] ||= { paths: [], media: [] }).paths.push(it.path);
+    if (m[2] === "card.bin") seen[m[1]].sha = it.sha;
+    if (m[2].startsWith("media.")) seen[m[1]].media.push({ name: m[2], sha: it.sha, size: it.size });
+    if (m[2] === "shape.bin") seen[m[1]].shsha = it.sha;
+  }
+  for (const id of Object.keys(targets)) if (!seen[id]) delete targets[id];
+  await pool(Object.entries(seen), 4, async ([id, x]) => {
+    if (!x.sha) return;
+    if (!targets[id] || targets[id].sha !== x.sha) {
+      try { targets[id] = Object.assign(JSON.parse(new TextDecoder().decode(await decrypt(await blobBuf(x.sha), cfg().pw))), { sha: x.sha }); }
+      catch { return; }
+    }
+    Object.assign(targets[id], { paths: x.paths, media: x.media.sort((a, b) => a.name.localeCompare(b.name)) });
+    if (x.shsha && targets[id].shsha !== x.shsha) {
+      try { targets[id].shape = JSON.parse(new TextDecoder().decode(await decrypt(await blobBuf(x.shsha), cfg().pw))); targets[id].shsha = x.shsha; } catch {}
+    }
+    });
+  drawTargets();
+}
+async function loadSavedVideo() {  // 範囲を選ぶために、保存した動画を読み込んで復号（この端末の中だけ）
+  const t = state.tgtRef; if (!t || !t.media || !t.media.length) { $("tgtInfo").textContent = "まだ保存が終わっていません。少し待ってから"; return; }
+  const btn = $("tgtLoad"); btn.disabled = true;
+  try {
+    const bufs = [];
+    for (let i = 0; i < t.media.length; i++) { btn.textContent = `読み込み中… ${i + 1}/${t.media.length}`; bufs.push(await blobBuf(t.media[i].sha)); }
+    btn.textContent = "復号中…";
+    const { files } = unpack(await decrypt(await new Blob(bufs).arrayBuffer(), cfg().pw));
+    state.tgtPreview = new File([files[0].data], files[0].meta.name || "video.mp4", { type: files[0].meta.type || "video/mp4" });
+    setupTrim(); btn.style.display = "none";
+  } catch (e) { $("tgtInfo").textContent = "読み込めませんでした: " + e.message; }
+  btn.disabled = false; btn.textContent = "使う範囲を選ぶ";
+}
+$("tgtLoad").onclick = loadSavedVideo;
+async function makeCard(file) {  // 保存する入れ替え先の見本画像（小さく）と長さ
+  const W = 200, cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+  let src, w, h, duration = null;
+  if (isVid(file)) {
+    const v = $("trimVideo"); src = v; w = v.videoWidth; h = v.videoHeight; duration = v.duration || null;
+    if (w && v.currentTime < 0.05) await new Promise(ok => { v.onseeked = () => ok(); v.currentTime = Math.min(1, (v.duration || 2) / 2); setTimeout(ok, 1500); });
+  } else {
+    src = await createImageBitmap(file); w = src.width; h = src.height;
+  }
+  let thumb = null;
+  if (w && h) { const s = W / Math.min(w, h); cv.width = cv.height = W; ctx.drawImage(src, (W - w * s) / 2, (W - h * s) / 2, w * s, h * s); thumb = cv.toDataURL("image/jpeg", 0.75); }
+  const d = new Date();
+  return { name: `${d.getMonth() + 1}/${d.getDate()} ${isVid(file) ? "動画" : "写真"}`, type: file.type, video: isVid(file), size: file.size,
+           duration, thumb, added: d.toISOString() };
+}
+
+async function loadProfiles(tree) {
+  const seen = {};
+  for (const it of tree) {
+    const m = it.path.match(/^profiles\/([A-Za-z0-9_-]+)\/(.+)$/);
+    if (!m || it.type !== "blob") continue;
+    (seen[m[1]] ||= { paths: [] }).paths.push(it.path);
+    if (m[2] === "info.bin") seen[m[1]].sha = it.sha;
+    if (m[2] === "refine.json") seen[m[1]].rsha = it.sha;
+    if (m[2] === "add.json") seen[m[1]].asha = it.sha;
+    if (/^vid-[^.]+\.000$/.test(m[2])) seen[m[1]].videos = (seen[m[1]].videos || 0) + 1;
+    if (m[2] === "shape.bin") seen[m[1]].shsha = it.sha;
+    if (m[2] === "swapadj.json") seen[m[1]].pjsha = it.sha;
+  }
+  for (const id of Object.keys(profiles)) if (!seen[id]) delete profiles[id];
+  await pool(Object.entries(seen), 4, async ([id, x]) => {
+    if (!x.sha) return;
+    if (!profiles[id] || profiles[id].sha !== x.sha) {
+      try { profiles[id] = Object.assign(JSON.parse(new TextDecoder().decode(await decrypt(await blobBuf(x.sha), cfg().pw))), { sha: x.sha }); }
+      catch { return; }
+    }
+    profiles[id].paths = x.paths; profiles[id].videos = x.videos || 0;
+    if (x.rsha && profiles[id].rsha !== x.rsha) {
+      try { profiles[id].refine = JSON.parse(await blobText(x.rsha)); profiles[id].rsha = x.rsha; } catch {}
+    } else if (!x.rsha) { profiles[id].refine = null; profiles[id].rsha = null; }
+    if (x.asha && profiles[id].asha !== x.asha) {
+      try { profiles[id].add = JSON.parse(await blobText(x.asha)); profiles[id].asha = x.asha; } catch {}
+    }
+    if (x.pjsha && profiles[id].pjsha !== x.pjsha) {
+      try { profiles[id].persona = JSON.parse(await blobText(x.pjsha)); profiles[id].pjsha = x.pjsha; } catch {}
+    } else if (!x.pjsha) { profiles[id].persona = null; profiles[id].pjsha = null; }
+    if (x.shsha && profiles[id].shsha !== x.shsha) {  // 顔の形（暗号化）→ 相性チェック用
+      try { profiles[id].shape = JSON.parse(new TextDecoder().decode(await decrypt(await blobBuf(x.shsha), cfg().pw))); profiles[id].shsha = x.shsha; } catch {}
+    }
+    });
+  drawTargets();
+  if (state.who && state.who.isNew && profiles[state.who.id]) state.who.isNew = false;
+  drawWho();
+}
+
+$("src").onchange = e => { state.src.push(...e.target.files); state.src = state.src.slice(0, 10); e.target.value = ""; drawFiles(); };
+$("tgt").onchange = e => { if (e.target.files[0]) { state.tgt = e.target.files[0]; state.tgtRef = null; state.tgtPreview = null; } e.target.value = ""; drawFiles(); setupTrim(); };
+$("enh").oninput = e => $("enhV").textContent = e.target.value;
+$("tex").oninput = e => $("texV").textContent = e.target.value;
+for (const [id, key] of [["mode", "mode"], ["quality", "quality"]])
+  document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
+    document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle("on", x === b)); state[key] = b.dataset.v;
+  });
+
+// ---------- 暗号化（中身は iPhone の中で暗号化してから送る）
+async function keyFrom(pw, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: ITER, hash: "SHA-256" }, base,
+    { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function encrypt(plain, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await keyFrom(pw, salt), plain);
+  return new Blob([MAGIC, salt, iv, ct]);
+}
+async function decrypt(buf, pw) {
+  const u = new Uint8Array(buf);
+  if (new TextDecoder().decode(u.slice(0, 4)) !== "FSW1") throw new Error("形式が違います");
+  try { return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(20, 32) }, await keyFrom(pw, u.slice(4, 20)), u.slice(32))); }
+  catch { throw new Error("パスワードが違います"); }
+}
+async function pack(head, files) {
+  head.files = files.map(f => ({ role: f.role, name: f.file.name, type: f.file.type || (/\.mov$/i.test(f.file.name) ? "video/quicktime" : ""), size: f.file.size }));
+  const h = new TextEncoder().encode(JSON.stringify(head));
+  const len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, h.length);
+  return await new Blob([len, h, ...files.map(f => f.file)]).arrayBuffer();
+}
+function unpack(u) {
+  const n = new DataView(u.buffer, u.byteOffset).getUint32(0);
+  const head = JSON.parse(new TextDecoder().decode(u.slice(4, 4 + n)));
+  let pos = 4 + n; const files = [];
+  for (const f of head.files) { files.push({ meta: f, data: u.slice(pos, pos + f.size) }); pos += f.size; }
+  return { head, files };
+}
+const toB64 = blob => new Promise((ok, ng) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = () => ng(new Error("ファイルを読めませんでした")); r.readAsDataURL(blob); });
+
+// ---------- GitHub に「1回のまとまった変更」として書き込む（大きい動画は 20MB ずつに分けて送る）
+async function commit(message, changes) { // changes: [{path, blob?}] blob なし＝削除
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const ref = await ghJson("/git/ref/heads/main");
+    const base = await ghJson(`/git/commits/${ref.object.sha}`);
+    const tree = await ghJson("/git/trees", { method: "POST", json: { base_tree: base.tree.sha,
+      tree: changes.map(c => ({ path: c.path, mode: "100644", type: "blob", sha: c.sha ?? null })) } });
+    const c = await ghJson("/git/commits", { method: "POST", json: { message, tree: tree.sha, parents: [ref.object.sha] } });
+    const r = await gh("/git/refs/heads/main", { method: "PATCH", json: { sha: c.sha } });
+    if (r.ok) return;
+    await new Promise(ok => setTimeout(ok, 1500 * (attempt + 1)));  // 他の更新と重なった → 取り直して再挑戦
+  }
+  throw new Error("GitHub への保存が混み合っています。少し待ってもう一度");
+}
+async function uploadBlob(blob) {
+  const j = await ghJson("/git/blobs", { method: "POST", json: { content: await toB64(blob), encoding: "base64" } });
+  return j.sha;
+}
+
+// ---------- 送信
+const AB = { eye: [{ eye_model: "inswapper" }, { eye_model: "hyperswap" }], enh: [{ enhancer: "gfpgan" }, { enhancer: "codeformer" }],
+             model: [{ model: "inswapper" }, { model: "hyperswap" }], tex: [{ texture: 70 }, { texture: 40 }],
+             expr: [{ expression_mode: "off" }, { expression_mode: "light" }], refine: [{ refine: false }, { refine: true }], swapadj: [{ swapadj: false }, { swapadj: true }] };
+const describe = o => Object.entries(o || {}).map(([k, v]) => ({
+  eye_model: { inswapper: "目元: 今の方式", hyperswap: "目元: 高精細" }[v], enhancer: { gfpgan: "補正: GFPGAN", codeformer: "補正: CodeFormer" }[v],
+  model: { inswapper: "モデル: 標準", hyperswap: "モデル: 高精細1a", hyperswap_1b: "モデル: 高精細1b", hyperswap_1c: "モデル: 高精細1c" }[v],
+  auto_hd: v ? "アップ時に高精細" : "アップ時の高精細なし", refine: v ? "仕上げAIあり" : "仕上げAIなし", swapadj: v ? "入れ替え調整あり" : "入れ替え調整なし", expression_mode: { off: "表情合わせなし", light: "表情合わせあり", full: "表情合わせ（しっかり）" }[v], hrffa: v ? "目の位置: 2つのAI" : "目の位置: 従来", texture: `肌の質感 ${v}` }[k] || `${k}=${v}`)).join("・");
+$("go").onclick = () => send(null);
+// 比較テストで選んだ設定（本番に使う。端末に覚えておく）
+state.override = ls("isw_override", null);
+function drawOverride() {
+  const o = state.override, el = $("ovInfo");
+  el.style.display = o ? "" : "none";
+  if (o) {
+    el.innerHTML = `比較テストで選んだ設定を使います：<b>${esc(describe(o) || "今の設定のまま")}</b> <button class="sub" id="ovClear" style="width:auto;padding:4px 10px">やめる</button>`;
+    $("ovClear").onclick = () => { state.override = null; lsSet("isw_override", null); drawOverride(); };
+  }
+}
+drawOverride();
+const ab3 = () => {  // 3秒の範囲: 選んだ範囲の始めから。範囲がなければ動画のまん中
+  const d = state.tgt ? ($("trimVideo").duration || 0) : state.tgtRef && state.tgtRef.duration || 0;
+  const vid = state.tgt ? isVid(state.tgt) : state.tgtRef && state.tgtRef.video;
+  const a = state.trim ? state.trim[0] : Math.max(0, d / 2 - 1.5);
+  return vid && d ? { trim: [a, Math.min(d, a + 3)] } : {};
+};
+$("benchGo").onclick = () => send({ variants: [{}, { model: "inswapper" }, { model: "hyperswap_1b" }, { expression_mode: "light" }], ...ab3(), kind: "比較テスト" });
+$("abGo").onclick = () => send({ variants: AB[$("abKind").value], ...ab3() });
+async function send(ab) {
+  const c = cfg();
+  const say = (t, cls = "") => $("goMsg").innerHTML = `<span class="${cls}">${esc(t)}</span>`;
+  if (!c.token || !c.pw) { setTab("set"); $("setup").open = true; return say("先に「設定」で接続してください", "err"); }
+  const saved = state.who && !state.who.isNew && profiles[state.who.id] && profiles[state.who.id].count;
+  const hasT = state.tgt || state.tgtRef;
+  if ((!state.src.length && !saved) || !hasT) return say(hasT ? "だれの顔かを選んでください" : "入れ替え先を選んでください", "err");
+  if (state.trim && state.trim[1] - state.trim[0] > 180) return say("使う範囲は3分までにしてください", "err");
+  const total = state.src.reduce((a, f) => a + f.size, 0) + (state.tgt ? state.tgt.size : 0);
+  if (total > MAX) return say(`合計 ${mb(total)} で大きすぎます（200MBまで）。動画を短く切ってから選んでください`, "err");
+  $("go").disabled = $("abGo").disabled = $("benchGo").disabled = true;
+  try {
+    say("暗号化中…");
+    const saveT = state.tgt && $("saveTgt").checked ? "t" + Date.now().toString(36) : null;
+    const card = saveT ? await makeCard(state.tgt) : null;
+    const plain = await pack({ opts: { mode: state.mode, quality: state.quality, enhance: +$("enh").value, texture: +$("tex").value, keep_mouth: true, max_side: +$("maxSide").value, expression_mode: $("expr").value, model: $("model").value, hairline: $("hairline").value === "1", hair_color: $("hairColor").value === "1", contour: +$("contour").value, ...(+$("shapeFit").value > 0 ? { prewarp: +$("shapeFit").value, prewarp_3d: true } : {}), mask_mode: $("maskMode").value, adapt: $("adapt").value === "1", ...(state.hairRef != null && state.src[state.hairRef] ? { hair_ref: state.hairRef + 1 } : {}), ...((state.tgt ? isVid(state.tgt) : state.tgtRef && state.tgtRef.video) && state.trim ? { trim: state.trim } : {}),
+      ...(state.tgtRef ? { target_ref: state.tgtRef.id } : {}), ...(saveT ? { save_target: { id: saveT } } : {}), ...(state.who ? { profile: { id: state.who.id, name: state.who.name } } : {}), ...(state.override || {}),
+      ...(ab ? { variants: ab.variants, ...(ab.trim ? { trim: ab.trim } : {}) } : {}) } },
+      [...state.src.map(file => ({ role: "source", file })), ...(state.tgt ? [{ role: "target", file: state.tgt }] : [])]);
+    const enc = await encrypt(plain, c.pw);
+    const d = new Date(), p = n => String(n).padStart(2, "0");
+    const id = `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}-${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}`;
+    const n = Math.ceil(enc.size / CHUNK), changes = [];
+    for (let i = 0; i < n; i++) {
+      say(`送信中… ${i + 1}/${n}（全部で ${mb(enc.size)}）\n画面を閉じずに待ってください`);
+      changes.push({ path: `jobs/${id}/input.${String(i).padStart(3, "0")}`, sha: await uploadBlob(enc.slice(i * CHUNK, (i + 1) * CHUNK)) });
+    }
+    say("仕上げ中…");
+    const isV = state.tgt ? isVid(state.tgt) : !!state.tgtRef.video;
+    const kind = ab ? (ab.kind || "2択比べ") : isV ? "動画" : "写真";  // 一覧に出す種類だけ（写真・動画の中身は含まない）
+    changes.push({ path: `jobs/${id}/meta.json`, sha: await uploadBlob(new Blob([JSON.stringify({ kind })])) });
+    if (card) changes.push({ path: `targets/${saveT}/card.bin`, sha: await uploadBlob(await encrypt(new TextEncoder().encode(JSON.stringify(card)), c.pw)) });
+    await commit(`new job ${id}`, changes);
+    kinds[id] = kind; lsSet("isw_kinds", kinds);
+    say("送りました", "done"); setTimeout(() => { setTab("jobs"); say(""); }, 700);
+    state.src = []; state.tgt = null; state.tgtRef = null; state.tgtPreview = null; state.hairRef = null; drawFiles(); setupTrim();
+    render(); poll();
+  } catch (e) {
+    say((e.message === "Load failed" || e.message === "Failed to fetch" ? "通信が切れました。電波の良い所でもう一度" : e.message), "err");
+  }
+  $("go").disabled = $("abGo").disabled = $("benchGo").disabled = false;
+}
+
+// ---------- 結果の一覧（中止・削除つき。GitHub から読むので他の端末とつながる）
+const states = ls("isw_states", {});   // id → { sha, ...status }（終わったものだけ控える）
+const FINAL = ["done", "error", "cancelled"];
+const idTime = id => Date.UTC(+id.slice(0, 4), +id.slice(4, 6) - 1, +id.slice(6, 8), +id.slice(9, 11), +id.slice(11, 13), +id.slice(13, 15));
+function render() {
+  const box = $("jobs");
+  $("noJobs").style.display = jobs.length ? "none" : "";
+  for (const el of box.querySelectorAll(".job")) if (!jobs.some(x => "job-" + x.id === el.id)) el.remove();
+  for (const job of jobs) {
+    let el = $("job-" + job.id);
+    if (!el) {
+      el = document.createElement("div"); el.className = "job"; el.id = "job-" + job.id;
+      el.innerHTML = `<div class="t"></div><div class="s"></div><div class="bar"><i></i></div><div class="result"></div><div class="acts"></div>`;
+      box.appendChild(el);
+    }
+    const s = states[job.id] || { state: "queued", msg: "順番待ち（サーバーの起動に1〜2分かかります）" };
+    const time = new Date(idTime(job.id)).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    const kind = kinds[job.id] || (s.report && s.report.frames ? "動画" : s.report ? "写真" : "");
+    el.querySelector(".t").textContent = time + (kind ? `・${kind}` : "");
+    const cls = { done: "done", error: "err", cancelled: "warn" }[s.state] || "";
+    const lv = FINAL.includes(s.state) ? null : liveOf(job, s);
+    const msg = job.cancel && !FINAL.includes(s.state) ? "中止しています…（30秒ほどかかります）" : (lv && lv.text) || s.msg || "";
+    el.querySelector(".s").innerHTML = `<span class="${cls}">${esc(msg)}</span>` + (lv && lv.rest ? `<br><small>${esc(lv.rest)}</small>` : "");
+    el.querySelector(".bar").style.display = FINAL.includes(s.state) ? "none" : "";
+    el.querySelector(".bar i").style.width = (lv ? lv.pct : s.progress || 1) + "%";
+    const res = el.querySelector(".result");
+    if (s.state === "done" && job.result && !res.dataset.has) {
+      res.dataset.has = 1;
+      const b = document.createElement("button"); b.className = "sub"; b.textContent = "結果を見る"; b.onclick = () => show(job, res, b);
+      res.appendChild(b);
+    }
+    const acts = el.querySelector(".acts"), key = FINAL.includes(s.state) ? "del" : job.cancel ? "wait" : "cancel";
+    if (acts.dataset.key !== key) {
+      acts.dataset.key = key; acts.innerHTML = "";
+      const b = document.createElement("button"); b.className = "ng";
+      if (key === "del") { b.textContent = "削除"; b.onclick = () => removeJob(job, b); }
+      else if (key === "cancel") { b.textContent = "中止"; b.onclick = () => cancelJob(job, b); }
+      else { b.textContent = "中止を待っています"; b.disabled = true; }
+      acts.appendChild(b);
+    }
+  }
+  [...box.querySelectorAll(".job")].sort((a, b) => b.id.localeCompare(a.id)).forEach(x => box.appendChild(x));
+  const running = jobs.filter(j => !FINAL.includes((states[j.id] || {}).state)).length;
+  $("jobBadge").textContent = running; $("jobBadge").style.display = running ? "" : "none";
+}
+// ---------- 進み具合と残り時間（各サーバーの報告から計算し、1秒ごとに滑らかに進める）
+const live = {};  // id → { done, total, servers, started, rate, remain, at }
+const fmt = sec => sec <= 0 ? "最終処理中…（もう少しで完成）" : sec < 60 ? `あと約${Math.ceil(sec / 10) * 10}秒` : `あと約${Math.floor(sec / 60)}分${Math.round(sec % 60 / 10) * 10 ? Math.round(sec % 60 / 10) * 10 + "秒" : ""}`;
+const since = iso => iso ? (Date.now() - Date.parse(iso)) / 1000 : 0;
+// サーバーは同時に 20 台まで。ほかの作業（先に送った分）のサーバーが空くのを待つ時間も見込む
+const CAP = 20;
+function queueAhead(job) {
+  let n = 0;
+  for (const j of jobs) {
+    const sj = states[j.id];
+    if (j.id >= job.id || !sj || sj.state !== "running") continue;
+    const Lj = live[j.id];
+    n += Lj ? (Lj.notYet || 0) : (sj.shards || 20);
+  }
+  return n;
+}
+function overdue(job, rem) {  // 見込みを過ぎても終わらない時は、はっきりそう出す（「あと50秒」のまま待たせない）
+  const t0 = idTime(job.id), el = (Date.now() - t0) / 1000;
+  return rem <= 0 ? `仕上げ中…（予定より遅れています・送ってから${Math.floor(el / 60)}分）` : fmt(rem);
+}
+function liveOf(job, s) {
+  const MERGE = s.merge_est || 70;  // つないで保存・画面に届くまでの目安（秒、過去の実績から）
+  if (s.state === "queued" || !s.state) {
+    const waited = (Date.now() - idTime(job.id)) / 1000;
+    return { pct: Math.min(4, 1 + waited / 30), text: s.msg, rest: "サーバーの起動待ち（1〜2分）" };
+  }
+  if (s.phase === "merge") {
+    const el = since(s.phase_at);
+    const busy = jobs.some(j => j.id !== job.id && states[j.id] && states[j.id].state === "running" && live[j.id] && live[j.id].notYet > 0);
+    return { pct: Math.min(99, 95 + el / MERGE * 4), text: s.msg, rest: overdue(job, MERGE + (busy ? 90 : 0) - el) };
+  }
+  if (s.phase === "swap") {
+    const L = live[job.id], el = since(s.phase_at);
+    if (L && L.total) {
+      // 報告からの経過時間ぶん進めて表示（10秒ごとの更新の間も止まらない）
+      const extra = (Date.now() - L.at) / 1000;
+      const ahead = queueAhead(job);
+      const waves = Math.ceil((ahead + (L.notYet || 0)) / CAP);
+      const remain = Math.max(Math.max(0, L.remain - extra), waves * (L.wave || 0) - extra) + MERGE + (ahead > 0 ? 30 : 0);
+      const doneNow = Math.min(L.total, L.done + (L.rate ? extra / L.rate * L.servers : 0));
+      const pct = 6 + 88 * doneNow / L.total;
+      const wait = s.shards - L.started - (L.preparing || 0);
+      const how = L.started ? `${L.started}台が入れ替え中` : "";
+      const prepTxt = L.preparing ? `${L.preparing}台が準備中（動画の読み込み・写真の分析）` : "";
+      const waitTxt = wait > 0 ? `${wait}台が順番待ち` : "";
+      return { pct: Math.min(94, pct), text: `${s.shards}台で入れ替え中 ${Math.floor(doneNow)}/${L.total} コマ`,
+               rest: overdue(job, remain) + `（${[how, prepTxt, waitTxt, ahead ? `先に送った作業の${ahead}台分を待ち中` : ""].filter(Boolean).join("・")}）` };
+    }
+    // サーバーからの報告がまだない時は、目安時間で進める
+    const est = (s.est_sec || 300) - MERGE + (s.merge_est ? 0 : 25) + Math.ceil(queueAhead(job) / CAP) * (s.est_sec || 300) * 0.8;
+    return { pct: Math.min(30, 5 + el / est * 88), text: s.msg, rest: el < 45 ? "サーバーを準備中…" : overdue(job, est - el + MERGE) };
+  }
+  // 受け付け・写真
+  const el = since(s.started);
+  return { pct: Math.min(s.progress || 2, 90) + Math.min(el / 6, 10), text: s.msg, rest: s.msg && s.msg.includes("写真") ? fmt(60 - el) : "" };
+}
+async function fetchLive(job, s) {
+  // 全サーバーの進み具合を 1 回の問い合わせで（一時ブランチ x/<id>/p000… のコミットの文言に数字だけ入っている）
+  // 作業用サーバー（2 つ目のアカウント）に分担している時は、そちらの進み具合も一緒に読む
+  const [wo, wn] = (s.worker || "").split("/");
+  const q = `query($o:String!,$n:String!,$p:String!${wo ? ",$wo:String!,$wn:String!" : ""}){a:repository(owner:$o,name:$n){refs(refPrefix:$p,first:100){nodes{name target{... on Commit{message}}}}}`
+    + (wo ? `b:repository(owner:$wo,name:$wn){refs(refPrefix:$p,first:100){nodes{name target{... on Commit{message}}}}}` : "") + `}`;
+  const vars = { o: OWNER, n: REPO, p: `refs/heads/x/${job.id}/` };
+  if (wo) Object.assign(vars, { wo, wn });
+  const r = await fetch("https://api.github.com/graphql", { method: "POST", cache: "no-store",
+    headers: { Authorization: "Bearer " + cfg().token, "Content-Type": "application/json" },
+    body: JSON.stringify({ query: q, variables: vars }) });
+  if (!r.ok) return;
+  const data = (await r.json()).data || {};
+  const all = [].concat(((data.a || {}).refs || {}).nodes || [], ((data.b || {}).refs || {}).nodes || []);
+  if (!all.length && !(data.a || {}).refs) return;
+  const nodes = { nodes: all };
+  let done = 0, total = 0, started = 0, preparing = 0, remain = 0, rates = [];
+  const per = Math.ceil((s.frames || 0) / (s.shards || 1));
+  const slow = s.spf_est || 8.5, setup = s.setup_est || 90, now = Date.now() / 1000;
+  const sinceStart = since(s.phase_at);
+  for (const n of nodes.nodes) {
+    if (!/^p\d+$/.test(n.name)) continue;
+    let m; try { m = JSON.parse(n.target.message); } catch { continue; }
+    done += m.d; total += m.t;
+    if (m.p) {  // 起動済みで準備中: 準備の残り＋担当分
+      preparing++;
+      remain = Math.max(remain, Math.max(15, setup * 0.7 - (now - m.at)) + m.t * slow);
+      continue;
+    }
+    started++;
+    // 最初の数コマはまだ速さが安定しないので、過去の実績（遅めのサーバー）と混ぜる
+    const w = Math.min(1, m.d / 12), rate = m.s ? m.s * w + slow * (1 - w) : slow;
+    if (m.s) rates.push(rate);
+    remain = Math.max(remain, (m.t - m.d) * rate - (now - m.at));
+  }
+  const notYet = (s.shards || 0) - started - preparing;
+  const avg = rates.length ? Math.max(...rates) : slow;  // 一番遅いサーバーが終わるまでが完成
+  // まだ起動中のサーバー: 準備の残り＋そのサーバーの担当分
+  if (notYet > 0) { total += notYet * per; remain = Math.max(remain, Math.max(15, setup - sinceStart) + per * Math.max(avg, slow)); }
+  live[job.id] = { done, total: total || s.frames, servers: Math.max(started, 1), started, preparing, notYet: Math.max(0, notYet), per,
+                   wave: setup + per * Math.max(avg, slow), rate: avg, remain, at: Date.now() };
+}
+setInterval(() => { if (!document.hidden && jobs.some(j => states[j.id] && states[j.id].state === "running")) render(); }, 1000);
+
+async function cancelJob(job, btn) {
+  if (!await ask("この作業を中止しますか？\n途中までの結果は残りません。", "中止する")) return;
+  btn.disabled = true;
+  try {
+    const sha = await uploadBlob(new Blob(["cancel"]));
+    await commit(`cancel ${job.id}`, [{ path: `jobs/${job.id}/cancel`, sha }]);
+    job.cancel = true; render(); poll();
+  } catch (e) { btn.disabled = false; alertMsg(job, "中止できませんでした: " + e.message); }
+}
+async function removeJob(job, btn) {
+  if (!await ask("この結果を削除しますか？\nGitHub からも消えて、どの端末からも見られなくなります。", "削除する")) return;
+  btn.disabled = true;
+  try {
+    if (job.files.length) await commit(`delete ${job.id}`, job.files.map(f => ({ path: `jobs/${job.id}/${f}` })));
+    jobs = jobs.filter(x => x.id !== job.id); delete states[job.id]; lsSet("isw_states", states); lsSet("isw_jobs2", jobs);
+    render();
+  } catch (e) { btn.disabled = false; alertMsg(job, "削除できませんでした: " + e.message); }
+}
+function alertMsg(job, t) { $("job-" + job.id).querySelector(".s").innerHTML = `<span class="err">${esc(t)}</span>`; }
+async function blobText(sha) {
+  const r = await gh(`/git/blobs/${sha}`, { headers: { Accept: "application/vnd.github.raw" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.text();
+}
+
+async function show(job, res, btn) {
+  btn.disabled = true; btn.textContent = "受け取り中…";
+  try {
+    const r = await gh(`/contents/jobs/${job.id}/result.bin?ref=main&t=${Date.now()}`, { headers: { Accept: "application/vnd.github.raw" } });
+    if (!r.ok) throw new Error(r.status === 404 ? "結果が見つかりません（7日たって消えたかも）" : "HTTP " + r.status);
+    btn.textContent = "復号中…";
+    const { head, files } = unpack(await decrypt(await r.arrayBuffer(), cfg().pw));
+    const rep0 = head.report || {};
+    if (files.length > 1) { res.innerHTML = ""; showChoice(job, res, files, rep0); return; }
+    const f = files[0], blob = new Blob([f.data], { type: f.meta.type }), url = URL.createObjectURL(blob);
+    const m = document.createElement(f.meta.type.startsWith("video") ? "video" : "img");
+    m.src = url; if (m.tagName === "VIDEO") { m.controls = true; m.playsInline = true; }
+    res.innerHTML = ""; res.appendChild(m);
+    const rep = rep0;
+    const jj = rep.judges || {};
+    // 大事な数字だけを上に。残りは「詳しい数字」にしまう
+    const sc = document.createElement("div"); sc.className = "score";
+    const cell = (v, l) => v == null ? "" : `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
+    sc.innerHTML = cell(jj.sf ?? rep.score, "似ている度") + cell(jj.arc, "顔認証A") + cell(rep.compat && rep.compat.score, "顔の形の相性") +
+      cell(rep.frames ? `${rep.swapped}/${rep.frames}` : null, "入れ替えたコマ");
+    res.appendChild(sc);
+    const more = document.createElement("details");
+    const info = document.createElement("div"); info.className = "msg";
+    info.textContent = [
+      jj.sf_raw != null ? `合成前（入れ替えモデルの出力）の似ている度 ${jj.sf_raw}・顔認証A ${jj.arc_raw}` : "",
+      rep.source_used ? `使った本人の写真 ${rep.source_used}/${rep.source_total} 枚` : "",
+      ...(rep.sources || []).map(x => `　写真${x.no}: ${x.used ? `使用（写り ${x.quality}${x.yaw != null ? `・左右${x.yaw}° 上下${x.pitch}°` : ""}）` : `使わず（${x.why}）`}${x.hair ? `・髪: ${x.hair}` : ""}`),
+      judgeText(rep),
+      rep.compat ? `顔の形の相性 ${rep.compat.score}（${compatWord(rep.compat)}）` + (rep.compat.diffs.length ? "：入れ替え先の方が " + diffText(rep.compat.diffs) : "") : "",
+      settingsText(rep, job.id)].filter(Boolean).join("\n");
+    more.innerHTML = "<summary>詳しい数字</summary>"; more.appendChild(info);
+    res.appendChild(feedbackBox(job, rep, m));
+    const save = document.createElement("button"); save.className = "sub"; save.textContent = "保存・共有";
+    save.onclick = async () => {
+      const file = new File([blob], f.meta.name, { type: f.meta.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch {} }
+      else { const a = document.createElement("a"); a.href = url; a.download = f.meta.name; a.click(); }
+    };
+    res.appendChild(save);
+    res.appendChild(more);
+  } catch (e) { btn.disabled = false; btn.textContent = "もう一度"; res.insertAdjacentHTML("beforeend", `<div class="msg err">${esc(e.message)}</div>`); }
+}
+// ---------- 2択比べ: 並べて表示 →「どっちが似てる？」「どっちが自然？」→ 記録（プロフィールで学習に使う）
+function showChoice(job, res, files, rep) {
+  const vs = rep.variants || [];
+  files.forEach((f, i) => {
+    const lab = document.createElement("div"); lab.className = "msg";
+    const v = vs[i] || {}, j = v.judges || {};
+    lab.innerHTML = `<b>${esc(v.label || "ABCD"[i])}</b>：${esc(describe(v.opts) || "今の設定")}` +
+      `<br><small>顔認証B ${j.sf ?? "-"}・顔認証A ${j.arc ?? "-"}${j.look != null ? `・見た目 ${j.look}` : ""}${j.jit != null ? `・ブレ ${j.jit}（目元 ${j.jit_eye}）` : ""}` +
+      `${j.refine ? `・専用モデル ${j.refine.on_pct}%のコマで使用（${j.refine.gain >= 0 ? "+" : ""}${j.refine.gain}）` : ""}</small>`;
+    const m = document.createElement(f.meta.type.startsWith("video") ? "video" : "img");
+    m.src = URL.createObjectURL(new Blob([f.data], { type: f.meta.type }));
+    if (m.tagName === "VIDEO") { m.controls = true; m.playsInline = true; m.loop = true; }
+    const use = document.createElement("button"); use.className = "sub"; use.textContent = `${v.label || "ABCD"[i]} の設定を使う（本番へ）`;
+    use.onclick = () => {
+      state.override = Object.keys(v.opts || {}).length ? v.opts : null; lsSet("isw_override", state.override); drawOverride();
+      $("go").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    res.append(lab, m, use);
+  });
+  const box = document.createElement("div"); box.className = "fb";
+  const ans = { similar: null, natural: null };
+  const labels = files.map((_, i) => (vs[i] || {}).label || "ABCD"[i]);
+  const row = (key, q) => `<small>${q}</small><div class="chips" data-k="${key}">${labels.map(l => `<button data-v="${l}">${l}</button>`).join("")}<button data-v="=">同じくらい</button></div>`;
+  box.innerHTML = `<b>どっちが良い？</b>${row("similar", "本人に似ているのは？")}${row("natural", "自然に見えるのは？")}<button class="sv">記録する</button><div class="msg st"></div>`;
+  box.querySelectorAll(".chips").forEach(ch => ch.querySelectorAll("button").forEach(b => b.onclick = () => {
+    ans[ch.dataset.k] = b.dataset.v; ch.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  }));
+  box.querySelector(".sv").onclick = async e => {
+    if (!ans.similar && !ans.natural) { box.querySelector(".st").textContent = "どちらかを選んでください"; return; }
+    e.target.disabled = true; box.querySelector(".st").textContent = "記録中…";
+    try {
+      // 記録するのは「どの設定が選ばれたか」と点数だけ（写真・動画の中身は含まない）
+      const rec = { job: job.id, profile: rep.profile || null, at: new Date().toISOString(), ...ans,
+                    variants: vs.map(v => ({ label: v.label, opts: v.opts, judges: v.judges })) };
+      const changes = [{ path: `bench/prefs/${job.id}.json`, sha: await uploadBlob(new Blob([JSON.stringify(rec)])) }];
+      if (rep.profile) changes.push({ path: `profiles/${rep.profile}/ab-${job.id}.bin`, sha: await uploadBlob(await encrypt(new TextEncoder().encode(JSON.stringify(rec)), cfg().pw)) });
+      await commit(`choice ${job.id}`, changes);
+      box.querySelector(".st").innerHTML = `<span class="done">記録しました。この人に合う設定を学ぶのに使います</span>`;
+    } catch (err) { box.querySelector(".st").textContent = "記録できませんでした: " + err.message; }
+    e.target.disabled = false;
+  };
+  res.appendChild(box);
+}
+// 今回の設定・本人専用モデルの使われ方・同じ人の前回の結果との設定の違い
+const SET_LABEL = { model_name: "モデル", swapadj: "本人専用の入れ替え調整", refine: "本人専用モデル", refine_strength: "専用モデルの強さの上限", hairline: "生え際", prewarp: "顔の形を寄せる強さ",
+  hair_color: "髪色", contour: "輪郭", mask_mode: "貼り付ける範囲", adapt: "似にくい入れ替え先の本人らしさ優先", expression_mode: "表情合わせ", mouth_shape: "口の形", enhance: "くっきり", texture: "肌の質感",
+  quality: "画質", keep_mouth: "口元を元のまま", max_side: "大きさの上限", trim: "使った範囲", mode: "入れ替える人" };
+function setVal(k, v) {
+  if (v === true) return "オン"; if (v === false) return "オフ";
+  if (Array.isArray(v)) return v.join("〜") + "秒";
+  return String(v);
+}
+function settingsText(rep, jobId) {
+  const s = rep.settings; if (!s) return "";
+  const out = [];
+  const keys = Object.keys(SET_LABEL).filter(k => s[k] !== undefined);
+  out.push("今回の設定: " + keys.map(k => `${SET_LABEL[k]} ${setVal(k, s[k])}`).join("・"));
+  const r = (rep.judges || {}).refine;
+  if (rep.refiner && r) out.push(`本人専用モデル: ${r.on_pct}% のコマで使用（平均の強さ ${r.avg}・本人らしさの変化 ${r.gain >= 0 ? "+" : ""}${r.gain}点。下がるコマでは自動で弱めています）`);
+  else out.push(`本人専用モデル: ${rep.refiner ? "使用" : "使っていない"}`);
+  out.push(`本人専用の入れ替え調整: ${rep.persona ? "使用" : "使っていない"}`);
+  // 同じ人で、この結果より前に終わった一番新しい結果と比べる
+  const prev = Object.entries(states).filter(([id, st]) => id !== jobId && id < jobId && st.report && st.report.settings &&
+    st.report.profile && st.report.profile === rep.profile).sort((a, b) => a[0] < b[0] ? 1 : -1)[0];
+  if (prev) {
+    const ps = prev[1].report.settings, all = [...new Set([...Object.keys(ps), ...Object.keys(s)])].filter(k => SET_LABEL[k]);
+    const diff = all.filter(k => JSON.stringify(ps[k]) !== JSON.stringify(s[k]));
+    const pj = prev[1].report.judges || {};
+    out.push(`前回（${prev[0].slice(4, 6)}/${prev[0].slice(6, 8)} ${prev[0].slice(9, 11)}:${prev[0].slice(11, 13)}・顔認証A ${pj.arc ?? "-"}点・B ${pj.sf ?? "-"}点）との設定の違い: ` +
+      (diff.length ? diff.map(k => `${SET_LABEL[k]} ${setVal(k, ps[k] ?? "なし")}→${setVal(k, s[k] ?? "なし")}`).join("・") : "なし（同じ設定）") +
+      (!!prev[1].report.refiner !== !!rep.refiner ? `・本人専用モデル ${prev[1].report.refiner ? "あり" : "なし"}→${rep.refiner ? "あり" : "なし"}` : ""));
+  }
+  return out.join("\n");
+}
+function judgeText(rep) {
+  const j = rep.judges || {}, out = [];
+  if (j.sf != null || j.look != null) {
+    out.push(`似ている度（3つの AI）: 顔認証B ${j.sf ?? "-"}点（別系統・こちらを主に見てください。40点以上で同じ人と判定）・顔認証A ${j.arc ?? "-"}点（甘め。本人専用モデルの先生役なので、専用モデルの効果は大きめに出ます）` +
+      (j.look != null ? `・見た目 ${j.look}点（${[["髪色", j.hair], ["おでこ", j.fore], ["輪郭", j.jaw]].filter(x => x[1] != null).map(x => x.join(" ")).join("・")}）` : "") +
+      (j.jit != null ? `・ブレ ${j.jit}（目元 ${j.jit_eye}。小さいほど安定）` : ""));
+  }
+  const sc = (rep.scenes || []).filter(r => r.sf != null || r.arc != null);
+  if (rep.fps && sc.length >= 3) {  // いちばん似ていなかった場面と、その時の状態
+    const key = r => (r.sf ?? r.arc);
+    const worst = [...sc].sort((a, b) => key(a) - key(b)).slice(0, 3);
+    const why = r => [r.yaw != null && Math.abs(r.yaw) >= 25 ? `横向き${Math.abs(r.yaw)}°` : "", r.pitch != null && r.pitch <= -12 ? `下向き${-r.pitch}°` : "",
+      r.pitch != null && r.pitch >= 12 ? `上向き${r.pitch}°` : "", r.occ >= 0.15 ? "顔の前に物" : "", r.mouth >= 0.2 ? "口が開いている" : "",
+      r.eye != null && r.eye < 0.18 ? "目を閉じ気味" : "", r.bright != null && r.bright < 70 ? "暗い" : "", r.size < 120 ? "顔が小さい" : ""].filter(Boolean).join("・");
+    out.push("似ていない場面: " + worst.map(r => `${Math.floor(r.f / rep.fps / 60)}:${String(Math.floor(r.f / rep.fps % 60)).padStart(2, "0")}（${key(r)}点${why(r) ? "・" + why(r) : ""}）`).join("、"));
+  }
+  return out.join("\n");
+}
+// ---------- 評価（似てる・似てない・気になる所・場面の印）→ 暗号化して保存（次の改良・学習の材料）
+const TAGS = ["目", "眉", "輪郭", "肌", "髪", "口", "全体の雰囲気", "ぼやけ", "ちらつき", "不自然な動き"];
+function feedbackBox(job, rep, media) {
+  const box = document.createElement("div"); box.className = "fb";
+  const fb = { rating: 0, tags: [], marks: [] };
+  const done = job.files && job.files.includes("feedback.bin");
+  box.innerHTML = `<details><summary>評価する${done ? "（保存済み）" : ""}</summary>
+    <div class="chips r"><button data-v="1">似てる</button><button data-v="-1">似てない</button></div>
+    <small>気になった所（いくつでも）</small><div class="chips t">${TAGS.map(t => `<button>${t}</button>`).join("")}</div>
+    ${media.tagName === "VIDEO" ? `<button class="sub mk">今の場面に印をつける</button><div class="msg ml"></div>` : ""}
+    <button class="sub sv">評価を保存</button><div class="msg st"></div></details>`;
+  box.querySelectorAll(".r button").forEach(b => b.onclick = () => { fb.rating = +b.dataset.v; box.querySelectorAll(".r button").forEach(x => x.classList.toggle("on", x === b)); });
+  box.querySelectorAll(".t button").forEach(b => b.onclick = () => { b.classList.toggle("on"); fb.tags = [...box.querySelectorAll(".t button.on")].map(x => x.textContent); });
+  const mk = box.querySelector(".mk");
+  if (mk) mk.onclick = () => {
+    fb.marks.push({ t: Math.round(media.currentTime * 10) / 10, tags: [...fb.tags] });
+    box.querySelector(".ml").textContent = "印: " + fb.marks.map(x => `${x.t.toFixed(1)}秒${x.tags.length ? "（" + x.tags.join("・") + "）" : ""}`).join("、");
+  };
+  box.querySelector(".sv").onclick = async e => {
+    if (!fb.rating && !fb.tags.length && !fb.marks.length) { box.querySelector(".st").textContent = "似てる・似てない か、気になった所を選んでください"; return; }
+    e.target.disabled = true; box.querySelector(".st").textContent = "保存中…";
+    try {
+      const enc = await encrypt(new TextEncoder().encode(JSON.stringify(Object.assign(fb, { at: new Date().toISOString(), judges: rep.judges || null }))), cfg().pw);
+      const sha = await uploadBlob(enc), changes = [{ path: `jobs/${job.id}/feedback.bin`, sha }];
+      if (rep.profile) changes.push({ path: `profiles/${rep.profile}/fb-${job.id}.bin`, sha });  // 人ごとの記録にも残す（7日で消えない）
+      await commit(`feedback ${job.id}`, changes);
+      box.querySelector(".st").innerHTML = `<span class="done">保存しました。次の改良に使います</span>`;
+    } catch (err) { box.querySelector(".st").textContent = "保存できませんでした: " + err.message; }
+    e.target.disabled = false;
+  };
+  return box;
+}
+let timer, busy = false;
+async function pool(items, n, fn) {  // 同時に n 件ずつ読む（1件ずつ待つと遅い）
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const x = items[i++]; try { await fn(x); } catch {} } }));
+}
+async function poll() {
+  clearTimeout(timer);
+  if (!cfg().token || busy) return;
+  busy = true; $("refresh").disabled = true; $("refresh").textContent = "更新中…";
+  try {
+    // jobs フォルダ全体を 1 回で取得（どの端末から送ったジョブも出る）
+    const t = await ghJson(`/git/trees/main?recursive=1&t=${Date.now()}`);
+    const map = {}, benchIds = new Set();
+    for (const it of t.tree) { const b = it.path.match(/^bench\/(\d{8}-\d{6})\.json$/); if (b) benchIds.add(b[1]); }
+    for (const it of t.tree) {
+      const m = it.path.match(/^jobs\/(\d{8}-\d{6})\/([^/]+)$/);
+      if (m && benchIds.has(m[1])) continue;  // 品質テスト用の作業は結果に出さない
+      if (m && it.type === "blob") (map[m[1]] ||= { id: m[1], files: [], sha: {} }).files.push(m[2]), map[m[1]].sha[m[2]] = it.sha;
+    }
+    const list = Object.values(map).sort((a, b) => b.id.localeCompare(a.id));
+    const side = Promise.all([loadProfiles(t.tree).catch(() => {}), loadTargets(t.tree).catch(() => {})]);
+    await pool(list, 6, async job => {
+      job.cancel = job.files.includes("cancel");
+      job.result = job.files.includes("result.bin");
+      if (!kinds[job.id] && job.sha["meta.json"]) {
+        try { kinds[job.id] = JSON.parse(await blobText(job.sha["meta.json"])).kind; } catch {}
+      }
+      const ssha = job.sha["status.json"];
+      if (ssha && (!states[job.id] || states[job.id].sha !== ssha)) {  // 変わった時だけ読み直す
+        try { states[job.id] = Object.assign(JSON.parse(await blobText(ssha)), { sha: ssha }); } catch {}
+      }
+      if (!ssha) delete states[job.id];
+    });
+    await side;
+    for (const id of Object.keys(states)) if (!map[id]) delete states[id];
+    jobs = list.map(({ id, files, cancel, result }) => ({ id, files, cancel, result }));
+    for (const job of jobs) {
+      const st = states[job.id];
+      if (st && st.state === "running" && st.phase === "swap") { try { await fetchLive(job, st); } catch {} }
+    }
+    lsSet("isw_jobs2", jobs); lsSet("isw_states", states); lsSet("isw_kinds", kinds);
+    $("syncInfo").textContent = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }) + " 更新";
+    try { usage.sizeKB = (await ghJson("")).size; } catch {}
+    usage.results = list.filter(j => j.result).map(j => ({ bytes: (t.tree.find(x => x.path === `jobs/${j.id}/result.bin`) || {}).size || 0,
+      rep: (states[j.id] || {}).report || {} }));
+  } catch (e) {
+    $("syncInfo").innerHTML = `<span class="err">更新できませんでした</span>`;
+  }
+  busy = false; $("refresh").disabled = false; $("refresh").textContent = "更新";
+  render(); renderUsage();
+  const waiting = jobs.some(j => !states[j.id] || !FINAL.includes(states[j.id].state));
+  timer = setTimeout(poll, waiting ? 10000 : 60000);  // 他の端末から送ったジョブにも気づけるよう、待ちがなくても 1 分ごとに確認
+}
+$("refresh").onclick = () => poll();
+
+// ---------- 利用状況
+const REPO_LIMIT_MB = 1024;   // GitHub がすすめるリポジトリの大きさの目安（これを超えると警告が出ることがある）
+const MAX_SEND_MB = 200, MAX_VIDEO_MIN = 3;
+function renderUsage() {
+  const lines = [];
+  const add = (label, value, note = "", cls = "") => lines.push(`<div style="margin:8px 0"><b>${esc(label)}</b><br><span class="${cls}">${esc(value)}</span>${note ? `<br><small>${esc(note)}</small>` : ""}</div>`);
+  // 動画 1 分あたりの容量（今までの結果から。なければ目安）
+  const vids = (usage.results || []).filter(r => r.rep.frames);
+  const secs = vids.reduce((a, r) => a + (r.rep.duration || r.rep.frames / (r.rep.fps || 30)), 0);
+  const mbPerMin = secs > 5 ? vids.reduce((a, r) => a + r.bytes, 0) / 1048576 / (secs / 60) : 40;
+  if (usage.sizeKB != null) {
+    const used = usage.sizeKB / 1024, left = Math.max(0, REPO_LIMIT_MB - used);
+    const pct = Math.min(100, used / REPO_LIMIT_MB * 100);
+    add("保存できる残り（結果動画の分数）", `約 ${Math.floor(left / mbPerMin)} 分（${left.toFixed(0)}MB）`,
+      `使用中 ${used.toFixed(0)}MB / 目安 ${REPO_LIMIT_MB}MB（${pct.toFixed(0)}%）。結果は7日で自動で消えるので、その分また増えます。動画1分あたり約${mbPerMin.toFixed(0)}MBで計算`,
+      pct > 80 ? "err" : pct > 50 ? "warn" : "done");
+  }
+  add("処理に使えるサーバー時間", "無制限（無料）", "公開リポジトリなので GitHub Actions の時間制限はありません。1回の動画は最大16台で同時に処理");
+  add("1回に送れる量", `合計 ${MAX_SEND_MB}MB・動画は ${MAX_VIDEO_MIN} 分まで`);
+  if (usage.rate) {
+    const reset = new Date(usage.rate.reset * 1000).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+    add("トークンの残り回数（GitHub への問い合わせ）", `${usage.rate.rem.toLocaleString()} / ${usage.rate.limit.toLocaleString()} 回`,
+      `${reset} にリセット（1時間ごと）。1回の送信で数回〜十数回、自動更新で1分に1〜数回使います`, usage.rate.rem < 200 ? "err" : "done");
+  }
+  add("トークンの有効期限", usage.exp ? new Date(usage.exp.replace(" UTC", "Z").replace(" ", "T")).toLocaleString("ja-JP") : "期限なし、または確認できません",
+    "期限は GitHub の Settings → Developer settings → Fine-grained tokens で確認・変更できます");
+  $("usageBody").innerHTML = lines.join("");
+  $("usageSum").innerHTML = "使った量と残り" + (usage.sizeKB != null ? ` <small>保存の残り 約${Math.floor(Math.max(0, REPO_LIMIT_MB - usage.sizeKB / 1024) / mbPerMin)}分</small>` : "");
+}
+// ---------- タブ
+const TAB_TITLE = { make: "作る", jobs: "結果", set: "設定" };
+function setTab(t) {
+  for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.tab === t);
+  for (const sct of document.querySelectorAll(".tab")) sct.classList.toggle("on", sct.id === "tab-" + t);
+  $("tabTitle").textContent = TAB_TITLE[t]; lsSet("isw_tab", t); window.scrollTo(0, 0);
+}
+for (const b of $("tabs").children) b.onclick = () => setTab(b.dataset.tab);
+setTab(ls("isw_tab", "make"));
+render(); initCfg();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+}
+</script>
+</body>
+</html>

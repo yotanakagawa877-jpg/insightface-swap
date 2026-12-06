@@ -1,0 +1,29 @@
+name: worker-setup
+# 自動処理用アカウントに作業用サーバーを用意する（worker/setup.json を置くと動く。手動でも可）
+on:
+  push:
+    branches: [main]
+    paths: ["worker/setup.json", "engine/worker/shard.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 1 }
+      - run: pip install -q pynacl
+      - run: python -u engine/worker_setup.py
+        env:
+          MACHINE_TOKEN: ${{ secrets.MACHINE_TOKEN }}
+          FS_PASSWORD: ${{ secrets.FS_PASSWORD }}
+      - name: 結果を保存
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add worker/status.json
+          git diff --cached --quiet || git commit -q -m "worker status"
+          for n in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 3; done

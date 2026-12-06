@@ -1,0 +1,323 @@
+{
+ "state": "done",
+ "msg": "できました（25分・4通り）",
+ "started": "2026-12-04T22:15:07+00:00",
+ "progress": 100,
+ "updated": "2026-12-04T22:39:47+00:00",
+ "phase": "merge",
+ "phase_at": "2026-12-04T22:39:41+00:00",
+ "shards": 20,
+ "frames": 360,
+ "worker": null,
+ "est_sec": 247,
+ "spf_est": 7.61,
+ "setup_est": 54,
+ "merge_est": 41,
+ "finished": "2026-12-04T22:39:47+00:00",
+ "report": {
+  "frames": 90,
+  "swapped": 90,
+  "shards": 20,
+  "fps": 30.0,
+  "duration": 3.0,
+  "score": 59,
+  "source_used": 6,
+  "source_total": 7,
+  "sources": [
+   {
+    "no": 1,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 25,
+    "yaw": 1,
+    "pitch": -9
+   },
+   {
+    "no": 2,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 34,
+    "yaw": 3,
+    "pitch": -6
+   },
+   {
+    "no": 3,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 29,
+    "yaw": 24,
+    "pitch": -7
+   },
+   {
+    "no": 4,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 26,
+    "yaw": 24,
+    "pitch": -10
+   },
+   {
+    "no": 5,
+    "used": false,
+    "saved": true,
+    "hair": "",
+    "why": "写りがとても悪い（ほかの写真で十分なので使わず）",
+    "quality": 4,
+    "yaw": -21,
+    "pitch": -10
+   },
+   {
+    "no": 6,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 46,
+    "yaw": 3,
+    "pitch": 4
+   },
+   {
+    "no": 7,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 13,
+    "yaw": 3,
+    "pitch": -8
+   }
+  ],
+  "engine": "HyperSwap 1a + 本人専用の入れ替え調整 + 本人専用モデル + 本人写真の分析・向き合わせ + 3D ランドマーク + XSeg 遮蔽物 + BiSeNet + 肌の質感・ボケ・ノイズ合わせ + GFPGAN 1.4 + 判定: ArcFace・SFace・見た目（髪色・おでこ・輪郭）",
+  "settings": {
+   "mode": "largest",
+   "quality": "normal",
+   "enhance": 30,
+   "texture": 70,
+   "keep_mouth": true,
+   "max_side": 1080,
+   "contour": 0,
+   "model": "hyperswap",
+   "expression_mode": "off",
+   "hairline": true,
+   "model_name": "HyperSwap 1a",
+   "trim": [
+    0,
+    3
+   ]
+  },
+  "refiner": true,
+  "persona": true,
+  "self_sf": 78,
+  "self_arc": 77,
+  "judges": {
+   "arc": 59,
+   "sf": 54,
+   "hair": 91,
+   "jaw": 11,
+   "size": 159,
+   "arc_orig": -2,
+   "sf_orig": 4,
+   "arc_k": 57,
+   "sf_k": 54,
+   "arc_r": 87,
+   "sf_r": 78,
+   "arc_n": 87,
+   "sf_n": 78,
+   "look": 51,
+   "jit": 2.18,
+   "jit_eye": 3.59,
+   "arc_raw": 87,
+   "sf_raw": 78,
+   "refine": {
+    "frames": 90,
+    "on_pct": 12,
+    "avg": 0.04,
+    "gain": -0.04
+   }
+  },
+  "variants": [
+   {
+    "label": "A",
+    "opts": {},
+    "judges": {
+     "arc": 59,
+     "sf": 54,
+     "hair": 91,
+     "jaw": 11,
+     "size": 159,
+     "arc_orig": -2,
+     "sf_orig": 4,
+     "arc_k": 57,
+     "sf_k": 54,
+     "arc_r": 87,
+     "sf_r": 78,
+     "arc_n": 87,
+     "sf_n": 78,
+     "look": 51,
+     "jit": 2.18,
+     "jit_eye": 3.59,
+     "arc_raw": 87,
+     "sf_raw": 78,
+     "refine": {
+      "frames": 90,
+      "on_pct": 12,
+      "avg": 0.04,
+      "gain": -0.04
+     }
+    },
+    "score": 59
+   },
+   {
+    "label": "B",
+    "opts": {
+     "blend_levels": 2
+    },
+    "judges": {
+     "arc": 59,
+     "sf": 55,
+     "hair": 90,
+     "jaw": 9,
+     "size": 159,
+     "arc_orig": -2,
+     "sf_orig": 4,
+     "arc_k": 57,
+     "sf_k": 54,
+     "arc_r": 87,
+     "sf_r": 78,
+     "arc_n": 87,
+     "sf_n": 78,
+     "look": 50,
+     "jit": 2.23,
+     "jit_eye": 3.63,
+     "arc_raw": 87,
+     "sf_raw": 78,
+     "refine": {
+      "frames": 90,
+      "on_pct": 12,
+      "avg": 0.04,
+      "gain": -0.04
+     }
+    },
+    "score": 59
+   },
+   {
+    "label": "C",
+    "opts": {
+     "texture": 40,
+     "enhance": 15
+    },
+    "judges": {
+     "arc": 59,
+     "sf": 55,
+     "hair": 91,
+     "jaw": 9,
+     "size": 159,
+     "arc_orig": -2,
+     "sf_orig": 4,
+     "arc_k": 58,
+     "sf_k": 55,
+     "arc_r": 87,
+     "sf_r": 78,
+     "arc_n": 87,
+     "sf_n": 78,
+     "look": 50,
+     "jit": 2.19,
+     "jit_eye": 3.6,
+     "arc_raw": 87,
+     "sf_raw": 78,
+     "refine": {
+      "frames": 90,
+      "on_pct": 12,
+      "avg": 0.04,
+      "gain": -0.04
+     }
+    },
+    "score": 59
+   },
+   {
+    "label": "D",
+    "opts": {
+     "keep_eyes": false,
+     "keep_surface": false
+    },
+    "judges": {
+     "arc": 65,
+     "sf": 61,
+     "hair": 90,
+     "jaw": 10,
+     "size": 159,
+     "arc_orig": -2,
+     "sf_orig": 4,
+     "arc_k": 64,
+     "sf_k": 59,
+     "arc_r": 87,
+     "sf_r": 78,
+     "arc_n": 87,
+     "sf_n": 78,
+     "look": 50,
+     "jit": 2.29,
+     "jit_eye": 4.0,
+     "arc_raw": 87,
+     "sf_raw": 78,
+     "refine": {
+      "frames": 90,
+      "on_pct": 12,
+      "avg": 0.04,
+      "gain": -0.04
+     }
+    },
+    "score": 65
+   }
+  ],
+  "bench": true,
+  "compat": {
+   "score": 54,
+   "diffs": [
+    {
+     "k": "brow",
+     "name": "眉と目の間",
+     "pct": 16
+    },
+    {
+     "k": "jaw_w",
+     "name": "あごの横幅",
+     "pct": -9
+    },
+    {
+     "k": "face_w",
+     "name": "頬の横幅",
+     "pct": -7
+    }
+   ]
+  },
+  "profile": "pmx4a0zh7",
+  "stages": {
+   "0_顔の検出・追跡": 0.53,
+   "10_髪・生え際・輪郭": 0.29,
+   "11_判定・記録": 0.25,
+   "1_入れ替え": 0.99,
+   "2_マスク（パーツ・遮る物）": 0.59,
+   "3_目元・眉の2回目の入れ替え": 0.03,
+   "4_表情合わせ": 0.0,
+   "5_色合わせ・合成": 0.02,
+   "6_GFPGAN": 2.16,
+   "7_肌の質感・ちらつき抑え": 0.15,
+   "8_顔に付いた物": 0.01,
+   "9_目元": 0.22
+  },
+  "calib": {
+   "spf": 7.57,
+   "slow": 9.1,
+   "setup": 54,
+   "merge": 42
+  }
+ }
+}

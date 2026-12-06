@@ -1,0 +1,135 @@
+name: swap
+on:
+  push:
+    branches: [main]
+    paths: ["jobs/*/input*", "bench/*.json"]
+  workflow_dispatch:
+    inputs:
+      jid: { description: "ジョブ ID（学習後の自動比較テストなど）", required: false, default: "" }
+
+permissions:
+  contents: write
+  actions: write
+  packages: read
+
+# ジョブごとに別の実行（何件送っても順番待ちにならず同時に進む）。同じジョブが二重に動かないよう、コミットの文言でまとめる
+concurrency:
+  group: swap-${{ github.event.head_commit.message || github.run_id }}
+  cancel-in-progress: false
+
+env:
+  FS_PASSWORD: ${{ secrets.FS_PASSWORD }}
+  GH_TOKEN: ${{ github.token }}
+  MACHINE_TOKEN: ${{ secrets.MACHINE_TOKEN }}
+
+jobs:
+  # 受け付け: ジョブを選び、写真か動画かを見て、動画なら分担を決める（顔検出モデルだけ）
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      mode: ${{ steps.s.outputs.mode }}
+      jid: ${{ steps.s.outputs.jid }}
+      matrix: ${{ steps.s.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 1 }
+      - uses: ./.github/actions/setup
+        with: { models: face }
+      - id: s
+        run: python -u engine/run_jobs.py prep
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message || (inputs.jid != '' && format('new job {0}', inputs.jid)) || '' }}
+
+  # 写真: 1台で仕上げる
+  single:
+    needs: prep
+    if: needs.prep.outputs.mode == 'single'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      JID: ${{ needs.prep.outputs.jid }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 1 }
+      - name: 全部そろった部屋（コンテナ）を読み込む
+        id: img
+        continue-on-error: true
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker pull -q ghcr.io/${{ github.repository }}:latest
+      - name: 入れ替え（コンテナで）
+        if: steps.img.outcome == 'success'
+        run: |
+          docker run --rm --network host -v "$PWD:$PWD" -w "$PWD" -v /tmp:/tmp -v "$RUNNER_TEMP:$RUNNER_TEMP" \
+            -e FS_PASSWORD -e GH_TOKEN -e GITHUB_REPOSITORY -e JID -e I -e A -e B \
+            ghcr.io/${{ github.repository }}:latest python -u engine/run_jobs.py single
+      # コンテナが使えない時は、今までどおりの準備をしてから
+      - if: steps.img.outcome != 'success'
+        uses: ./.github/actions/setup
+      - if: steps.img.outcome != 'success'
+        run: python -u engine/run_jobs.py single
+
+  # 動画: コマを何台ものサーバーで同時に入れ替える（結果は暗号化して一時ブランチへ）
+  shard:
+    needs: prep
+    if: needs.prep.outputs.mode == 'shard'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.prep.outputs.matrix) }}
+    env:
+      JID: ${{ needs.prep.outputs.jid }}
+      I: ${{ matrix.i }}
+      A: ${{ matrix.a }}
+      B: ${{ matrix.b }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 1 }
+      - name: 全部そろった部屋（コンテナ）を読み込む
+        id: img
+        continue-on-error: true
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker pull -q ghcr.io/${{ github.repository }}:latest
+      - name: 入れ替え（コンテナで）
+        if: steps.img.outcome == 'success'
+        run: |
+          docker run --rm --network host -v "$PWD:$PWD" -w "$PWD" -v /tmp:/tmp -v "$RUNNER_TEMP:$RUNNER_TEMP" \
+            -e FS_PASSWORD -e GH_TOKEN -e GITHUB_REPOSITORY -e JID -e I -e A -e B \
+            ghcr.io/${{ github.repository }}:latest python -u engine/run_jobs.py shard
+      # コンテナが使えない時は、今までどおりの準備をしてから
+      - if: steps.img.outcome != 'success'
+        uses: ./.github/actions/setup
+      - if: steps.img.outcome != 'success'
+        run: python -u engine/run_jobs.py shard
+
+  # まとめ: 1本の動画にして結果を保存（モデル不要なので準備が速い）
+  merge:
+    needs: [prep, shard]
+    if: always() && needs.prep.outputs.mode == 'shard'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      JID: ${{ needs.prep.outputs.jid }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 1 }
+      - uses: ./.github/actions/setup
+        with: { models: none }
+      - run: python -u engine/run_jobs.py merge
+
+  # 後片付け: 古いジョブの削除・履歴のまとめ直し・止まったジョブのやり直し
+  cleanup:
+    needs: [prep, single, merge]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 1 }
+      - uses: ./.github/actions/setup
+        with: { models: none }
+      - run: python -u engine/run_jobs.py cleanup

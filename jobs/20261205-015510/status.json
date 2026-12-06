@@ -1,0 +1,348 @@
+{
+ "state": "done",
+ "msg": "できました（22分・4通り）",
+ "started": "2026-12-05T01:55:57+00:00",
+ "progress": 100,
+ "updated": "2026-12-05T02:17:39+00:00",
+ "phase": "merge",
+ "phase_at": "2026-12-05T02:17:33+00:00",
+ "shards": 20,
+ "frames": 724,
+ "worker": null,
+ "est_sec": 391,
+ "spf_est": 7.45,
+ "setup_est": 56,
+ "merge_est": 44,
+ "finished": "2026-12-05T02:17:39+00:00",
+ "report": {
+  "frames": 181,
+  "swapped": 181,
+  "shards": 20,
+  "fps": 59.929,
+  "duration": 3.0,
+  "score": 79,
+  "source_used": 6,
+  "source_total": 7,
+  "sources": [
+   {
+    "no": 1,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 25,
+    "yaw": 1,
+    "pitch": -9
+   },
+   {
+    "no": 2,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 34,
+    "yaw": 3,
+    "pitch": -6
+   },
+   {
+    "no": 3,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 29,
+    "yaw": 24,
+    "pitch": -7
+   },
+   {
+    "no": 4,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 26,
+    "yaw": 24,
+    "pitch": -10
+   },
+   {
+    "no": 5,
+    "used": false,
+    "saved": true,
+    "hair": "",
+    "why": "写りがとても悪い（ほかの写真で十分なので使わず）",
+    "quality": 4,
+    "yaw": -21,
+    "pitch": -10
+   },
+   {
+    "no": 6,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 46,
+    "yaw": 3,
+    "pitch": 4
+   },
+   {
+    "no": 7,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 13,
+    "yaw": 3,
+    "pitch": -8
+   }
+  ],
+  "engine": "HyperSwap 1a + 本人専用の入れ替え調整 + 本人専用モデル + 本人写真の分析・向き合わせ + 3D ランドマーク + XSeg 遮蔽物 + BiSeNet + 肌の質感・ボケ・ノイズ合わせ + GFPGAN 1.4 + 判定: ArcFace・SFace・見た目（髪色・おでこ・輪郭）",
+  "settings": {
+   "mode": "largest",
+   "quality": "normal",
+   "enhance": 30,
+   "texture": 70,
+   "keep_mouth": true,
+   "max_side": 1080,
+   "contour": 0,
+   "model": "hyperswap",
+   "expression_mode": "off",
+   "hairline": true,
+   "adapt": true,
+   "adapt_below": 56,
+   "adapt_level": 2,
+   "model_name": "HyperSwap 1a",
+   "trim": [
+    0,
+    3
+   ]
+  },
+  "refiner": true,
+  "persona": true,
+  "self_sf": 78,
+  "self_arc": 77,
+  "judges": {
+   "arc": 79,
+   "sf": 77,
+   "hair": 85,
+   "fore": 92,
+   "jaw": 74,
+   "size": 202,
+   "yaw": 3,
+   "arc_orig": 15,
+   "sf_orig": 26,
+   "arc_k": 78,
+   "sf_k": 74,
+   "arc_r": 88,
+   "sf_r": 81,
+   "arc_n": 88,
+   "sf_n": 81,
+   "occ_cov": 26,
+   "hair_cov": 0,
+   "look": 84,
+   "jit": 0.64,
+   "jit_eye": 0.77,
+   "arc_raw": 88,
+   "sf_raw": 81,
+   "refine": {
+    "frames": 181,
+    "on_pct": 77,
+    "avg": 0.35,
+    "gain": 0.17
+   }
+  },
+  "variants": [
+   {
+    "label": "A",
+    "opts": {},
+    "judges": {
+     "arc": 79,
+     "sf": 77,
+     "hair": 85,
+     "fore": 92,
+     "jaw": 74,
+     "size": 202,
+     "yaw": 3,
+     "arc_orig": 15,
+     "sf_orig": 26,
+     "arc_k": 78,
+     "sf_k": 74,
+     "arc_r": 88,
+     "sf_r": 81,
+     "arc_n": 88,
+     "sf_n": 81,
+     "occ_cov": 26,
+     "hair_cov": 0,
+     "look": 84,
+     "jit": 0.64,
+     "jit_eye": 0.77,
+     "arc_raw": 88,
+     "sf_raw": 81,
+     "refine": {
+      "frames": 181,
+      "on_pct": 77,
+      "avg": 0.35,
+      "gain": 0.17
+     }
+    },
+    "score": 79
+   },
+   {
+    "label": "B",
+    "opts": {
+     "steady_k": 0.98,
+     "steady_t": 30,
+     "face_steady": 0.95
+    },
+    "judges": {
+     "arc": 78,
+     "sf": 77,
+     "hair": 85,
+     "fore": 93,
+     "jaw": 72,
+     "size": 202,
+     "yaw": 3,
+     "arc_orig": 15,
+     "sf_orig": 26,
+     "arc_k": 78,
+     "sf_k": 74,
+     "arc_r": 88,
+     "sf_r": 81,
+     "arc_n": 88,
+     "sf_n": 81,
+     "occ_cov": 26,
+     "hair_cov": 0,
+     "look": 83,
+     "jit": 0.58,
+     "jit_eye": 0.65,
+     "arc_raw": 88,
+     "sf_raw": 81,
+     "refine": {
+      "frames": 181,
+      "on_pct": 78,
+      "avg": 0.36,
+      "gain": 0.17
+     }
+    },
+    "score": 78
+   },
+   {
+    "label": "C",
+    "opts": {
+     "steady_k": 0.98,
+     "steady_t": 40,
+     "face_steady": 0.95
+    },
+    "judges": {
+     "arc": 78,
+     "sf": 77,
+     "hair": 85,
+     "fore": 93,
+     "jaw": 72,
+     "size": 202,
+     "yaw": 3,
+     "arc_orig": 15,
+     "sf_orig": 26,
+     "arc_k": 78,
+     "sf_k": 74,
+     "arc_r": 88,
+     "sf_r": 81,
+     "arc_n": 88,
+     "sf_n": 81,
+     "occ_cov": 26,
+     "hair_cov": 0,
+     "look": 83,
+     "jit": 0.57,
+     "jit_eye": 0.65,
+     "arc_raw": 88,
+     "sf_raw": 81,
+     "refine": {
+      "frames": 181,
+      "on_pct": 78,
+      "avg": 0.36,
+      "gain": 0.17
+     }
+    },
+    "score": 78
+   },
+   {
+    "label": "D",
+    "opts": {
+     "face_steady": 0.95
+    },
+    "judges": {
+     "arc": 78,
+     "sf": 77,
+     "hair": 85,
+     "fore": 92,
+     "jaw": 74,
+     "size": 202,
+     "yaw": 3,
+     "arc_orig": 15,
+     "sf_orig": 26,
+     "arc_k": 78,
+     "sf_k": 74,
+     "arc_r": 88,
+     "sf_r": 81,
+     "arc_n": 88,
+     "sf_n": 81,
+     "occ_cov": 26,
+     "hair_cov": 0,
+     "look": 84,
+     "jit": 0.59,
+     "jit_eye": 0.68,
+     "arc_raw": 88,
+     "sf_raw": 81,
+     "refine": {
+      "frames": 181,
+      "on_pct": 77,
+      "avg": 0.35,
+      "gain": 0.17
+     }
+    },
+    "score": 78
+   }
+  ],
+  "bench": true,
+  "compat": {
+   "score": 52,
+   "diffs": [
+    {
+     "k": "chin",
+     "name": "あごの長さ",
+     "pct": -22
+    },
+    {
+     "k": "face_h",
+     "name": "顔の縦の長さ",
+     "pct": -6
+    },
+    {
+     "k": "mouth_w",
+     "name": "口の横幅",
+     "pct": -6
+    }
+   ]
+  },
+  "profile": "pmx4a0zh7",
+  "stages": {
+   "0_顔の検出・追跡": 0.51,
+   "10_髪・生え際・輪郭": 0.26,
+   "11_判定・記録": 0.17,
+   "1_入れ替え": 0.88,
+   "2_マスク（パーツ・遮る物）": 0.58,
+   "3_目元・眉の2回目の入れ替え": 0.03,
+   "4_表情合わせ": 0.0,
+   "5_色合わせ・合成": 0.03,
+   "6_GFPGAN": 2.22,
+   "7_肌の質感・ちらつき抑え": 0.16,
+   "8_顔に付いた物": 0.0,
+   "9_目元": 0.0
+  },
+  "calib": {
+   "spf": 7.05,
+   "slow": 8.65,
+   "setup": 56,
+   "merge": 43
+  }
+ }
+}

@@ -1,0 +1,32 @@
+name: pages
+# 画面（index.html など）が変わった時だけ公開する。
+# 生成中は状態の記録で数秒おきに更新が入るため、標準の公開方式だと公開が毎回取り消されて新しい画面が出なかった
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "manifest.json", "icon.png"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "index.html\nmanifest.json\nicon.png", sparse-checkout-cone-mode: false }
+      - run: mkdir site && cp index.html manifest.json icon.png site/
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: dep
+        uses: actions/deploy-pages@v4

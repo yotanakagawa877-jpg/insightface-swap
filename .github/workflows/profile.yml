@@ -1,0 +1,48 @@
+name: profile-add
+# 本人の写真をまとめてプロフィールに追加（分析して暗号化して保存）
+on:
+  push:
+    branches: [main]
+    paths: ["profiles/*/add-*.000"]
+
+permissions:
+  contents: write
+  packages: read
+
+concurrency:
+  group: padd-${{ github.event.head_commit.message }}
+  cancel-in-progress: false
+
+env:
+  FS_PASSWORD: ${{ secrets.FS_PASSWORD }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  padd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 1 }
+      - name: 全部そろった部屋（コンテナ）を読み込む
+        id: img
+        continue-on-error: true
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker pull -q ghcr.io/${{ github.repository }}:latest
+      - name: 分析（コンテナで）
+        if: steps.img.outcome == 'success'
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          docker run --rm --network host -v "$PWD:$PWD" -w "$PWD" -v /tmp:/tmp \
+            -e FS_PASSWORD -e GH_TOKEN -e GITHUB_REPOSITORY -e COMMIT_MSG \
+            ghcr.io/${{ github.repository }}:latest sh -c \
+            "python -u engine/run_jobs.py padd"
+      - if: steps.img.outcome != 'success'
+        uses: ./.github/actions/setup
+      - if: steps.img.outcome != 'success'
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          python -u engine/run_jobs.py padd

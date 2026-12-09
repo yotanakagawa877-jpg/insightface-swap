@@ -1,0 +1,17 @@
+{
+ "state": "error",
+ "msg": "エラー: IndexError: string index out of range",
+ "started": "2026-12-05T16:58:42+00:00",
+ "progress": 95,
+ "updated": "2026-12-05T17:04:46+00:00",
+ "phase": "merge",
+ "phase_at": "2026-12-05T17:04:41+00:00",
+ "shards": 18,
+ "frames": 666,
+ "worker": null,
+ "est_sec": 302,
+ "spf_est": 5.06,
+ "setup_est": 56,
+ "merge_est": 44,
+ "finished": "2026-12-05T17:04:46+00:00"
+}

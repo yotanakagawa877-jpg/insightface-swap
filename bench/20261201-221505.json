@@ -1,0 +1,5 @@
+{"profile": "pmx4a0zh7", "target": "tmx4w7xe0", "trim": [0, 3],
+ "base": {"mode": "largest", "quality": "normal", "enhance": 30, "texture": 70, "keep_mouth": true, "max_side": 1080, "contour": 0, "model": "hyperswap", "expression_mode": "off"},
+ "variants": [{}, {"texture": 0, "enhance": 0, "keep_eyes": false, "keep_surface": false, "keep_mouth": false, "eye_sharp": false},
+              {"texture": 0, "enhance": 0, "keep_eyes": false, "keep_surface": false, "keep_mouth": false, "eye_sharp": false, "mask_mode": "model"},
+              {"texture": 30, "keep_eyes": false, "eye_sharp": false, "mask_mode": "model"}]}

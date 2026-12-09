@@ -1,0 +1,279 @@
+{
+ "state": "done",
+ "msg": "できました（5分）",
+ "started": "2026-12-06T07:14:23+00:00",
+ "progress": 100,
+ "updated": "2026-12-06T07:19:07+00:00",
+ "phase": "merge",
+ "phase_at": "2026-12-06T07:19:02+00:00",
+ "shards": 20,
+ "frames": 195,
+ "worker": null,
+ "est_sec": 169,
+ "spf_est": 5.45,
+ "setup_est": 56,
+ "merge_est": 44,
+ "finished": "2026-12-06T07:19:07+00:00",
+ "report": {
+  "frames": 195,
+  "swapped": 195,
+  "shards": 20,
+  "fps": 30.0,
+  "duration": 6.5,
+  "score": 86,
+  "source_used": 13,
+  "source_total": 14,
+  "sources": [
+   {
+    "no": 1,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 28,
+    "yaw": 6,
+    "pitch": -10
+   },
+   {
+    "no": 2,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 26,
+    "yaw": 7,
+    "pitch": -8
+   },
+   {
+    "no": 3,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 33,
+    "yaw": 3,
+    "pitch": -10
+   },
+   {
+    "no": 4,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 12,
+    "yaw": 8,
+    "pitch": -11
+   },
+   {
+    "no": 5,
+    "used": false,
+    "saved": true,
+    "hair": "",
+    "why": "写りがとても悪い（ほかの写真で十分なので使わず）",
+    "quality": 7,
+    "yaw": 7,
+    "pitch": -10
+   },
+   {
+    "no": 6,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 38,
+    "yaw": 15,
+    "pitch": 10
+   },
+   {
+    "no": 7,
+    "used": true,
+    "saved": true,
+    "hair": "髪が写っていない（または帽子）",
+    "why": "",
+    "quality": 35,
+    "yaw": 5,
+    "pitch": -14
+   },
+   {
+    "no": 8,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 26,
+    "yaw": 6,
+    "pitch": -9
+   },
+   {
+    "no": 9,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 26,
+    "yaw": 14,
+    "pitch": -10
+   },
+   {
+    "no": 10,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 23,
+    "yaw": 19,
+    "pitch": -11
+   },
+   {
+    "no": 11,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 23,
+    "yaw": 14,
+    "pitch": -11
+   },
+   {
+    "no": 12,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 34,
+    "yaw": 5,
+    "pitch": -1
+   },
+   {
+    "no": 13,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 31,
+    "yaw": 6,
+    "pitch": -10
+   },
+   {
+    "no": 14,
+    "used": true,
+    "saved": true,
+    "hair": "髪の見本に使用",
+    "why": "",
+    "quality": 35,
+    "yaw": 6,
+    "pitch": -10
+   }
+  ],
+  "engine": "HyperSwap 1a + 本人専用の入れ替え調整 + 本人専用モデル + 本人写真の分析・向き合わせ + 3D ランドマーク + XSeg 遮蔽物 + BiSeNet + 肌の質感・ボケ・ノイズ合わせ + GFPGAN 1.4 + 判定: ArcFace・SFace・見た目（髪色・おでこ・輪郭）",
+  "settings": {
+   "mode": "largest",
+   "quality": "normal",
+   "enhance": 0,
+   "texture": 100,
+   "keep_mouth": true,
+   "max_side": 1080,
+   "expression_mode": "off",
+   "model": "hyperswap",
+   "hairline": false,
+   "hair_color": false,
+   "contour": 0,
+   "mask_mode": "wide2",
+   "adapt": true,
+   "enhancer": "gfpgan",
+   "model_name": "HyperSwap 1a"
+  },
+  "refiner": true,
+  "persona": true,
+  "self_sf": 86,
+  "self_arc": 86,
+  "judges": {
+   "arc": 86,
+   "sf": 76,
+   "hair": 41,
+   "fore": 87,
+   "jaw": 1,
+   "size": 212,
+   "yaw": -14,
+   "arc_orig": 22,
+   "sf_orig": 21,
+   "arc_k": 86,
+   "sf_k": 76,
+   "arc_r": 92,
+   "sf_r": 80,
+   "arc_n": 92,
+   "sf_n": 80,
+   "occ_cov": 6,
+   "hair_cov": 0,
+   "keep_fore": 31,
+   "keep_jaw": 26,
+   "keep_eye": 4,
+   "skin_fore": 11,
+   "skin_jaw": 15,
+   "seam": 1.6,
+   "col": 3.22,
+   "sharp": 148,
+   "sharp_out": 77,
+   "closed_pct": 15,
+   "sf_k_closed": 73,
+   "keep_eye_closed": 7,
+   "front_pct": 60,
+   "sf_k_front": 75.7,
+   "occ_pct": 100,
+   "sf_k_occ": 75.8,
+   "look": 43,
+   "jit": 3.45,
+   "jit_eye": 5.64,
+   "jit_edge": 3.87,
+   "arc_raw": 92,
+   "sf_raw": 80,
+   "refine": {
+    "frames": 195,
+    "on_pct": 0,
+    "avg": 0.0,
+    "gain": 0.0
+   }
+  },
+  "compat": {
+   "score": 66,
+   "diffs": [
+    {
+     "k": "brow",
+     "name": "眉と目の間",
+     "pct": 17
+    },
+    {
+     "k": "jaw_w",
+     "name": "あごの横幅",
+     "pct": -5
+    },
+    {
+     "k": "mouth_w",
+     "name": "口の横幅",
+     "pct": 4
+    }
+   ]
+  },
+  "profile": "pmx48hnn2",
+  "stages": {
+   "0_顔の検出・追跡": 0.62,
+   "10_髪・生え際・輪郭": 0.0,
+   "11_判定・記録": 0.32,
+   "1_入れ替え": 0.99,
+   "2_マスク（パーツ・遮る物）": 0.69,
+   "3_目元・眉の2回目の入れ替え": 0.03,
+   "4_表情合わせ": 0.0,
+   "5_色合わせ・合成": 0.03,
+   "6_GFPGAN": 0.0,
+   "7_肌の質感・ちらつき抑え": 0.17,
+   "8_顔に付いた物": 0.02,
+   "9_目元": 0.32
+  },
+  "calib": {
+   "spf": 5.62,
+   "slow": 6.12,
+   "setup": 57,
+   "merge": 42
+  }
+ }
+}

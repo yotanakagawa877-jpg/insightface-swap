@@ -1,0 +1,3 @@
+{"profile": "pmx4a0zh7", "target": "tmx4am1ow", "trim": [0, 3], "suite": "ceil",
+ "base": {"mode": "largest", "quality": "normal", "max_side": 1080, "contour": 0, "model": "hyperswap", "expression_mode": "off", "enhance": 30, "texture": 70, "hairline": true},
+ "variants": [{"mask_mode": "parts", "occ_extend": 0}, {}]}

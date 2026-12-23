@@ -1,0 +1,8 @@
+onnx
+onnxruntime
+opencv-python-headless
+scikit-image
+scipy
+pillow
+pillow-heif
+cryptography

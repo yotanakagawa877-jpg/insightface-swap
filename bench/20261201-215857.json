@@ -1,0 +1,3 @@
+{"profile": "pmx4a0zh7", "target": "tmx4w7xe0", "trim": [0, 3],
+ "base": {"mode": "largest", "quality": "normal", "enhance": 30, "texture": 70, "keep_mouth": true, "max_side": 1080, "contour": 0, "model": "hyperswap", "expression_mode": "off"},
+ "variants": [{"swapadj": false}, {}, {"hyper_mask": true}, {"auto_hd": false}]}

@@ -1,0 +1,14 @@
+profiles/pmx48hnn2/fb-20261201-134142.bin rating 1 tags ['眉', '輪郭', '肌', '全体の雰囲気', 'ぼやけ', 'ちらつき'] marks [] sf None size None
+profiles/pmx48hnn2/fb-20261202-152219.bin rating 1 tags [] marks [] sf None size None
+profiles/pmx48hnn2/fb-20261204-142714.bin rating -1 tags ['ぼやけ', 'ちらつき', '不自然な動き'] marks [] sf None size None
+profiles/pmx48hnn2/fb-20261204-142826.bin rating 1 tags [] marks [] sf None size None
+profiles/pmx48hnn2/fb-20261206-073651.bin rating 0 tags ['目', '眉', '輪郭', '肌', '髪', '口', '全体の雰囲気', 'ぼやけ', 'ちらつき', '不自然な動き'] marks [] sf 62 size 306
+profiles/pmx48hnn2/fb-20261206-143509.bin rating -1 tags ['ぼやけ', 'ちらつき', '不自然な動き'] marks [] sf 74 size 174
+profiles/pmx4a0zh7/fb-20261201-054934.bin rating 0 tags ['目', '眉', 'ぼやけ', 'ちらつき'] marks [] sf None size None
+profiles/pmx4a0zh7/fb-20261201-055302.bin rating 0 tags ['目', '輪郭', 'ぼやけ', 'ちらつき'] marks [] sf None size None
+profiles/pmx4a0zh7/fb-20261205-143430.bin rating -1 tags ['輪郭', '口', '全体の雰囲気', 'ぼやけ', 'ちらつき'] marks [] sf 74 size 240
+jobs/20261204-142714/feedback.bin rating -1 tags ['ぼやけ', 'ちらつき', '不自然な動き'] marks [] sf None size None
+jobs/20261204-142826/feedback.bin rating 1 tags [] marks [] sf None size None
+jobs/20261205-143430/feedback.bin rating -1 tags ['輪郭', '口', '全体の雰囲気', 'ぼやけ', 'ちらつき'] marks [] sf 74 size 240
+jobs/20261206-073651/feedback.bin rating 0 tags ['目', '眉', '輪郭', '肌', '髪', '口', '全体の雰囲気', 'ぼやけ', 'ちらつき', '不自然な動き'] marks [] sf 62 size 306
+jobs/20261206-143509/feedback.bin rating -1 tags ['ぼやけ', 'ちらつき', '不自然な動き'] marks [] sf 74 size 174

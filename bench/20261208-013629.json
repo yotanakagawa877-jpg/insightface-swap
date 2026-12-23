@@ -1,0 +1,1 @@
+{"profile": "pmx4a0zh7", "target": "tmxailh1x", "trim": [0, 3], "suite": "it42", "base": {"mode": "largest", "quality": "normal", "enhance": 0, "texture": 100, "keep_mouth": true, "max_side": 1080, "contour": 0, "model": "hyperswap", "expression_mode": "off", "hairline": false}, "variants": [{}, {"mask_steady": 0}, {"res_steady": 0}, {"res_steady": 0.15}]}

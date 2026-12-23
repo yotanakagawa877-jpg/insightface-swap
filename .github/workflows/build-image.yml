@@ -1,0 +1,32 @@
+name: build-image
+# 「全部そろった部屋」（コンテナ）を作って GitHub のコンテナ置き場（ghcr.io）に置く。
+# 部品・モデルが変わった時だけ作り直す（10 分ほど。その間も今までどおり使える）
+on:
+  push:
+    branches: [main]
+    paths: ["Dockerfile", "engine/requirements.txt", "engine/swap.py", ".github/workflows/build-image.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-image
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, sparse-checkout: "engine\nDockerfile\n.dockerignore", sparse-checkout-cone-mode: false }
+      - name: コンテナ置き場にログイン
+        run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: 作って置く
+        run: |
+          IMG=ghcr.io/${{ github.repository }}:latest
+          docker build -t "$IMG" .
+          docker push "$IMG"
+          docker image ls "$IMG"

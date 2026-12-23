@@ -1,0 +1,55 @@
+name: shard
+# 本体（insightface-swap）から頼まれた分のコマを入れ替えて、結果を暗号化してこのリポジトリの一時ブランチに置く
+on:
+  repository_dispatch:
+    types: [shard]
+
+permissions:
+  contents: write
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(github.event.client_payload.matrix) }}
+    env:
+      FS_PASSWORD: ${{ secrets.FS_PASSWORD }}
+      GH_TOKEN: ${{ github.token }}
+      MAIN_REPO: ${{ github.event.client_payload.main }}
+      OUT_REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+      JID: ${{ github.event.client_payload.jid }}
+      I: ${{ matrix.i }}
+      A: ${{ matrix.a }}
+      B: ${{ matrix.b }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: "${{ github.event.client_payload.main }}", ref: main, fetch-depth: 1 }
+      - name: 全部そろった部屋（コンテナ）を読み込む
+        id: img
+        continue-on-error: true
+        run: docker pull -q ghcr.io/${MAIN_REPO,,}:latest
+      - name: 入れ替え（コンテナで）
+        id: run1
+        if: steps.img.outcome == 'success'
+        run: |
+          git config --global --add safe.directory "$PWD"
+          docker run --rm --network host -v "$PWD:$PWD" -w "$PWD" -v /tmp:/tmp -v "$RUNNER_TEMP:$RUNNER_TEMP" \
+            -e FS_PASSWORD -e GH_TOKEN -e MAIN_REPO -e OUT_REMOTE -e GITHUB_REPOSITORY -e JID -e I -e A -e B \
+            ghcr.io/${MAIN_REPO,,}:latest python -u engine/run_jobs.py shard
+      - if: steps.img.outcome != 'success'
+        uses: ./.github/actions/setup
+      - id: run2
+        if: steps.img.outcome != 'success'
+        run: |
+          git config --global user.name worker; git config --global user.email worker@users.noreply.github.com
+          python -u engine/run_jobs.py shard
+      # 失敗したことを本体に知らせる（本体のまとめ役が待ち続けないように）
+      - if: failure()
+        run: |
+          git config --global user.name worker; git config --global user.email worker@users.noreply.github.com
+          t=$(git hash-object -w --stdin </dev/null); tree=$(printf "100644 blob %s\terr\n" "$t" | git mktree)
+          c=$(git commit-tree "$tree" -m "error $JID $I")
+          git push -f "$OUT_REMOTE" "$c:refs/heads/x/$JID/e$(printf %03d $I)"

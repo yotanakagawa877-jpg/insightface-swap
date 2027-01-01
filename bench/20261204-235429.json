@@ -1,0 +1,1 @@
+{"profile": "pmx4a0zh7", "target": "tmx4am1ow", "trim": [0, 3], "suite": "it4", "base": {"mode": "largest", "quality": "normal", "enhance": 30, "texture": 70, "keep_mouth": true, "max_side": 1080, "contour": 0, "model": "hyperswap", "expression_mode": "off", "hairline": true}, "variants": [{}, {"hair_thresh": 0.35}, {"hair_thresh": 0.5}, {"hair_thresh": 0.35, "occ_min": 0.6}]}

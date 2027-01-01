@@ -1,0 +1,15 @@
+{
+  "name": "Swap",
+  "short_name": "Swap",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1b1c20",
+  "theme_color": "#1b1c20",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"profile": "pmx4a0zh7", "target": "tmx92wnr7", "trim": [0, 3], "suite": "it3", "base": {"mode": "largest", "quality": "normal", "enhance": 30, "texture": 70, "keep_mouth": true, "max_side": 1080, "contour": 0, "model": "hyperswap", "expression_mode": "off", "hairline": true}, "variants": [{}, {"surface_strict": true}, {"contour": 30}, {"contour": 30, "surface_strict": true}]}

@@ -1,0 +1,31 @@
+[0;93m2026-12-08 01:02:56.901500993 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+find model: /root/.insightface/models/buffalo_l/1k3d68.onnx landmark_3d_68 ['None', 3, 192, 192] 0.0 1.0
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+model ignore: /root/.insightface/models/buffalo_l/2d106det.onnx landmark_2d_106
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+find model: /root/.insightface/models/buffalo_l/det_10g.onnx detection [1, 3, '?', '?'] 127.5 128.0
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+model ignore: /root/.insightface/models/buffalo_l/genderage.onnx genderage
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+find model: /root/.insightface/models/buffalo_l/w600k_r50.onnx recognition ['None', 3, 112, 112] 127.5 127.5
+set det-size: (640, 640)
+モデルをダウンロード中: hyperswap_1a_256.onnx
+/usr/local/lib/python3.11/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+[ WARN:0@8.171] global net_impl_backend.cpp:388 setPreferableTarget Targets are not supported by the new graph engine for now
+t1.jpg relight 0 time 13.01 {'sf': 68, 'col': None, 'col_patch': 7.13, 'seam': 1.61, 'sharp_nat': 215, 'ghost': 59}
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1796691806.619648      81 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1796691806.626397      85 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796691806.641423      83 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+t1.jpg relight 0.5 time 13.16 {'sf': 69, 'col': None, 'col_patch': 6.93, 'seam': 1.6, 'sharp_nat': 211, 'ghost': 59}
+t1.jpg relight 1.0 time 12.78 {'sf': 68, 'col': None, 'col_patch': 6.77, 'seam': 1.49, 'sharp_nat': 211, 'ghost': 59}
+Traceback (most recent call last):
+  File "/home/runner/work/insightface-swap/insightface-swap/devtests/rl1.py", line 17, in <module>
+    data, _ = swap.run_image(eng, cv2.imencode(".jpg", t1)[1].tobytes(), pe, {"model": "hyperswap", "mode": "largest", "hairline": False, "enhance": 0, "texture": 100, "relight": rl})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/insightface-swap/insightface-swap/engine/swap.py", line 2588, in run_image
+    raise ValueError("入れ替え先の写真から顔が見つかりませんでした")
+ValueError: 入れ替え先の写真から顔が見つかりませんでした

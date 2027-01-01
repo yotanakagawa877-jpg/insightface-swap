@@ -1,0 +1,31 @@
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+find model: /root/.insightface/models/buffalo_l/1k3d68.onnx landmark_3d_68 ['None', 3, 192, 192] 0.0 1.0
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+model ignore: /root/.insightface/models/buffalo_l/2d106det.onnx landmark_2d_106
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+find model: /root/.insightface/models/buffalo_l/det_10g.onnx detection [1, 3, '?', '?'] 127.5 128.0
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+model ignore: /root/.insightface/models/buffalo_l/genderage.onnx genderage
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+find model: /root/.insightface/models/buffalo_l/w600k_r50.onnx recognition ['None', 3, 112, 112] 127.5 127.5
+set det-size: (640, 640)
+モデルをダウンロード中: hyperswap_1a_256.onnx
+本人写真 7
+入れ替え先のコマ (404, 720, 3)
+/usr/local/lib/python3.11/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+見本の切り出し (738, 738, 3)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[髪型ごと] 読み込み leejet/FLUX.2-klein-4B-GGUF/flux-2-klein-4b-Q8_0.gguf 4.3GB 21秒
+[髪型ごと] 読み込み unsloth/Qwen3-4B-GGUF/Qwen3-4B-Q8_0.gguf 4.3GB 20秒
+[髪型ごと] 読み込み Comfy-Org/flux2-klein-4B/split_files/vae/flux2-vae.safetensors 0.3GB 1秒
+[髪型ごと] 読み込み Alissonerdx/BFS-Best-Face-Swap/bfs_head_v1_flux-klein_4b.safetensors 0.4GB 2秒
+[髪型ごと] 作り直し 1062秒（512px・4回）
+作り直し 1106 秒 {'box': [174, 0, 404], 'seconds': 1106}
+変わった画素の割合 0.163
+元 本人らしさ(ArcFace) 2.1
+元 髪の量 0.212 髪色Lab [48, 139, 137]
+髪型ごと 本人らしさ(ArcFace) 47.4
+髪型ごと 髪の量 0.199 髪色Lab [38, 134, 129]
+本人の見本 髪の量 0.024 髪色Lab [35, 129, 128]
+全体 1120 秒

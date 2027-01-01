@@ -1,0 +1,4 @@
+{"profile": "pmx4a0zh7", "target": "tmx939vgp", "trim": [0, 3], "suite": "abl2",
+ "base": {"mode": "largest", "quality": "normal", "max_side": 1080, "contour": 0, "model": "hyperswap", "expression_mode": "off",
+          "texture": 0, "enhance": 0, "keep_eyes": false, "keep_surface": false, "keep_mouth": false, "eye_sharp": false, "hairline": false},
+ "variants": [{"color_strength": 0}, {"blur_match": false}, {"blend_levels": 1}, {"eye_steady": false}]}

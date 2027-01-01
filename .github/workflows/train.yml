@@ -1,0 +1,50 @@
+name: train
+# 本人専用の仕上げ AI を CPU で鍛える（train/<id>.json を送ると動く。数時間かかる）
+on:
+  push:
+    branches: [main]
+    paths: ["train/*.json"]
+
+permissions:
+  contents: write
+  packages: read
+  actions: write   # 学習後の比較テストを自動で始めるため
+
+concurrency:
+  group: train-${{ github.event.head_commit.message }}
+  cancel-in-progress: false
+
+env:
+  FS_PASSWORD: ${{ secrets.FS_PASSWORD }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 1 }
+      - name: 全部そろった部屋（コンテナ）を読み込む
+        id: img
+        continue-on-error: true
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker pull -q ghcr.io/${{ github.repository }}:latest
+      - name: 学習（コンテナで）
+        if: steps.img.outcome == 'success'
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          docker run --rm --network host -v "$PWD:$PWD" -w "$PWD" -v /tmp:/tmp \
+            -e FS_PASSWORD -e GH_TOKEN -e GITHUB_REPOSITORY -e COMMIT_MSG \
+            ghcr.io/${{ github.repository }}:latest sh -c \
+            "pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q onnx2torch && python -u engine/run_jobs.py train"
+      - if: steps.img.outcome != 'success'
+        uses: ./.github/actions/setup
+      - if: steps.img.outcome != 'success'
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q onnx2torch
+          python -u engine/run_jobs.py train

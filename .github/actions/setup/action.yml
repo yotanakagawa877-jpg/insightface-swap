@@ -1,0 +1,59 @@
+name: setup
+description: Python・部品・モデルの準備（キャッシュで速く）。models で必要なモデルだけ読み込む
+inputs:
+  models:
+    description: "all = 入れ替え用すべて / face = 顔を見つける・見分けるだけ / none = モデルなし"
+    default: all
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      id: py
+      with:
+        python-version: "3.11"
+    - name: 部品のキャッシュ
+      id: venv
+      uses: actions/cache@v4
+      with:
+        path: ~/venv
+        key: venv-v2-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('engine/requirements.txt') }}
+    - name: 顔検出モデルのキャッシュ
+      if: inputs.models != 'none'
+      id: face
+      uses: actions/cache@v4
+      with:
+        path: ~/.insightface
+        key: insightface-buffalo_l-v1
+    - name: 入れ替えモデルのキャッシュ
+      if: inputs.models == 'all'
+      id: models
+      uses: actions/cache@v4
+      with:
+        path: ~/fs_models
+        key: fsmodels-v3-${{ hashFiles('engine/swap.py') }}
+        restore-keys: fsmodels-v3-
+    - name: 部品を入れる
+      if: steps.venv.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        python -m venv ~/venv
+        ~/venv/bin/pip install -q "numpy<2.3" cython setuptools wheel
+        ~/venv/bin/pip install -q --no-build-isolation insightface==0.7.3
+        ~/venv/bin/pip install -q -r engine/requirements.txt
+        ~/venv/bin/pip install -q --no-deps mediapipe==0.10.32 absl-py flatbuffers || true
+    - name: 使えるようにする
+      shell: bash
+      run: |
+        echo ~/venv/bin >> "$GITHUB_PATH"
+        echo "FS_MODEL_DIR=$HOME/fs_models" >> "$GITHUB_ENV"
+        which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+        git config user.name "faceswap-bot"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+    - name: 顔検出モデルを入れる
+      if: inputs.models != 'none' && steps.face.outputs.cache-hit != 'true'
+      shell: bash
+      run: ~/venv/bin/python -c "from insightface.app import FaceAnalysis; FaceAnalysis(name='buffalo_l', providers=['CPUExecutionProvider'])"
+    - name: 入れ替えモデルを入れる
+      if: inputs.models == 'all' && steps.models.outputs.cache-hit != 'true'
+      shell: bash
+      run: FS_MODEL_DIR=$HOME/fs_models ~/venv/bin/python -c "import sys; sys.path.insert(0, 'engine'); import swap; [swap.ensure_model(n) for n in swap.CORE_MODELS]; print('models ok')"

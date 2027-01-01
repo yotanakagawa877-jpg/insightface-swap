@@ -1,0 +1,1 @@
+{"profile": "pmx4a0zh7", "target": "tmx4am1ow", "trim": [0, 1], "suite": "head1", "base": {"mode": "largest", "quality": "normal", "enhance": 0, "texture": 100, "keep_mouth": true, "max_side": 720, "contour": 0, "model": "hyperswap", "expression_mode": "off", "hairline": false, "head_swap": true, "head_size": 512}, "variants": [{"head_swap": false}, {}]}

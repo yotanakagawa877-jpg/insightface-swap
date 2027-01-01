@@ -1,0 +1,53 @@
+name: devtest
+# 開発用の試験（devtests/<名前>.py を置くと動き、数字だけを devtests/out/<名前>.txt に残す。顔の画像は残さない）
+on:
+  push:
+    branches: [main]
+    paths: ["devtests/*.py"]
+  workflow_dispatch:
+    inputs:
+      name: { description: "devtests/<name>.py", required: true }
+
+permissions:
+  contents: write
+  packages: read
+
+concurrency:
+  group: devtest
+  cancel-in-progress: false
+
+env:
+  FS_PASSWORD: ${{ secrets.FS_PASSWORD }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.sha }}", fetch-depth: 2 }
+      - name: どの試験か
+        id: which
+        run: |
+          if [ -n "${{ inputs.name }}" ]; then echo "names=${{ inputs.name }}" >> $GITHUB_OUTPUT; else
+          echo "names=$(git diff --name-only HEAD~1 HEAD -- 'devtests/*.py' | xargs -n1 basename | sed 's/\.py$//' | tr '\n' ' ')" >> $GITHUB_OUTPUT; fi
+      - name: コンテナを読み込む
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker pull -q ghcr.io/${{ github.repository }}:latest
+      - name: 試験（コンテナで）
+        run: |
+          mkdir -p devtests/out
+          for n in ${{ steps.which.outputs.names }}; do
+            docker run --rm --network host -v "$PWD:$PWD" -w "$PWD" -e FS_PASSWORD \
+              ghcr.io/${{ github.repository }}:latest sh -c \
+              "pip install -q --no-deps mediapipe==0.10.32 absl-py flatbuffers >/dev/null 2>&1; python -u devtests/$n.py" > devtests/out/$n.txt 2>&1 || true
+            tail -c 20000 devtests/out/$n.txt > devtests/out/$n.tmp && mv devtests/out/$n.tmp devtests/out/$n.txt
+          done
+      - name: 結果を保存
+        run: |
+          git config user.name "faceswap-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add devtests/out
+          git commit -qm "devtest results" || exit 0
+          git fetch -q origin main; git rebase -q origin/main || true
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

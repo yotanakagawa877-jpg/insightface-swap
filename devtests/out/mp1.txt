@@ -1,0 +1,24 @@
+[0;93m2026-12-07 19:03:37.902998078 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+images ['Tom_Hanks_54745.png', 'mask_black.jpg', 'mask_blue.jpg', 'mask_green.jpg', 'mask_white.jpg', 't1.jpg']
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+find model: /root/.insightface/models/buffalo_l/1k3d68.onnx landmark_3d_68 ['None', 3, 192, 192] 0.0 1.0
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+model ignore: /root/.insightface/models/buffalo_l/2d106det.onnx landmark_2d_106
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+find model: /root/.insightface/models/buffalo_l/det_10g.onnx detection [1, 3, '?', '?'] 127.5 128.0
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+model ignore: /root/.insightface/models/buffalo_l/genderage.onnx genderage
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+find model: /root/.insightface/models/buffalo_l/w600k_r50.onnx recognition ['None', 3, 112, 112] 127.5 127.5
+set det-size: (640, 640)
+モデルをダウンロード中: hyperswap_1a_256.onnx
+faces 6
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1796670229.760549      78 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1796670229.766896      81 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796670229.780947      82 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+pts (478, 3) time 0.283 z range 87.3 top bs [('eyeLookInLeft', 0.83), ('eyeLookOutRight', 0.83), ('mouthSmileLeft', 0.81), ('mouthSmileRight', 0.78), ('eyeSquintLeft', 0.7)] M [-0.4000000059604645, 0.30000001192092896, -30.399999618530273]
+pts (478, 3) time 0.013 z range 88.1 top bs [('mouthSmileLeft', 0.94), ('mouthSmileRight', 0.9), ('eyeSquintRight', 0.83), ('eyeSquintLeft', 0.75), ('browDownLeft', 0.71)] M [-0.5, -0.20000000298023224, -32.29999923706055]
+pts (478, 3) time 0.013 z range 80.0 top bs [('eyeLookOutLeft', 0.74), ('eyeLookInRight', 0.73), ('eyeSquintRight', 0.35), ('eyeLookDownLeft', 0.32), ('eyeLookDownRight', 0.32)] M [0.699999988079071, -0.8999999761581421, -31.799999237060547]
+avg time 0.0139

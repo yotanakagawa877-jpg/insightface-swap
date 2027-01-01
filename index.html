@@ -1280,6 +1280,8 @@ async function poll() {
     const t = await ghJson(`/git/trees/main?recursive=1&t=${Date.now()}`);
     const map = {}, benchIds = new Set();
     for (const it of t.tree) { const b = it.path.match(/^bench\/(\d{8}-\d{6})\.json$/); if (b) benchIds.add(b[1]); }
+    // bench/show/<id> がある品質テストは結果に出す（見てもらいたい比較用）
+    for (const it of t.tree) { const v = it.path.match(/^bench\/show\/(\d{8}-\d{6})$/); if (v) benchIds.delete(v[1]); }
     for (const it of t.tree) {
       const m = it.path.match(/^jobs\/(\d{8}-\d{6})\/([^/]+)$/);
       if (m && benchIds.has(m[1])) continue;  // 品質テスト用の作業は結果に出さない
